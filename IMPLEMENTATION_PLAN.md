@@ -18,7 +18,7 @@ The MVP includes:
 
 ## Phase 1 — Foundation and usable vertical slice
 
-Status: In progress
+Status: Completed
 
 1. Establish the Next.js App Router, strict TypeScript, Tailwind, and reusable UI foundation.
 2. Create the responsive marketing page, authentication entry points, dashboard, tool catalog, and normalized tool workspace.
