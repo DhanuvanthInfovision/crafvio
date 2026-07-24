@@ -6,9 +6,16 @@ export type ProviderInput = {
   jobId: string;
   tool: ToolSlug;
   mode: string;
+  modelTier?: "fast" | "default" | "pro";
   inputUrl?: string;
   prompt?: string;
   aspectRatio?: string;
+  mask?: {
+    type: "rectangle" | "brush";
+    rectangle?: { x: number; y: number; width: number; height: number };
+    points?: Array<{ x: number; y: number }>;
+    brushSize?: number;
+  };
 };
 
 export type ProviderResult = {

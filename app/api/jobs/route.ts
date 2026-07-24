@@ -37,9 +37,11 @@ export async function POST(request: Request) {
         jobId: id,
         tool: input.tool,
         mode: input.mode,
+        modelTier: input.modelTier,
         inputUrl: input.inputKey ? `mock-r2://${input.inputKey}` : undefined,
         prompt: input.prompt,
         aspectRatio: input.aspectRatio,
+        mask: input.mask,
       });
       const completed = saveJob({
         ...queued,

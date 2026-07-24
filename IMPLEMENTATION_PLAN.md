@@ -2,14 +2,14 @@
 
 ## Product objective
 
-Validate demand for fast, reliable AI image utilities with a low-friction public experience, a unified credit wallet, observable job processing, and clear upgrade boundaries.
+Validate demand for fast, reliable AI outcome tools across image, video, and audio workflows with a low-friction public experience, a unified credit wallet, observable job processing, and clear upgrade boundaries.
 
 The MVP includes:
 
 - Marketing landing page and indexable tool pages
 - Supabase authentication (Google and email magic link)
 - User dashboard and recent job history
-- Background removal, upscaling, enhancement, and AI image generation
+- An AI-first first-launch catalog: image cleanup/restoration/generation, short-video AI, captions, voice cleanup, and transcription
 - Signed R2-compatible uploads and downloads
 - Immutable credit ledger with atomic reservation, capture, and refund
 - Normalized job processing behind provider interfaces
@@ -31,7 +31,7 @@ Status: Completed
 Phase 1 acceptance:
 
 - Anonymous visitors can explore every tool without signing in.
-- The landing page and all four requested tool routes are responsive and accessible.
+- The landing page and launch tool routes are responsive and accessible.
 - A mock job can be created, polled, completed, and displayed through one normalized API contract.
 - Paid jobs reserve credits before submission and refund reservations on failure.
 - No provider credential is referenced by client-side modules.
@@ -48,7 +48,7 @@ Phase 1 acceptance:
 
 ## Phase 3 — Live AI processing
 
-1. Implement fal.ai adapters for background removal, upscaling, enhancement, and generation.
+1. Implement fal.ai adapters for background removal, upscaling, enhancement, object removal, generation, AI audio cleanup/transcription, and later video/PDF AI processors.
 2. Add webhook verification or safe polling, normalized statuses, retries for transient failures, and cancellation where supported.
 3. Record provider model, cost, latency, error category, and status transitions.
 4. Add representative fixture-based smoke coverage for each tool and failure/refund paths.

@@ -1,12 +1,22 @@
 # PixelForge MVP
 
-PixelForge is an image-first AI utility platform built with Next.js App Router,
+PixelForge is an AI-first utility platform built with Next.js App Router,
 strict TypeScript, Tailwind CSS, shadcn-style components, Supabase, R2-compatible
 storage, fal.ai, Razorpay boundaries, and Zod.
 
 Phase 1 includes the responsive marketing site, authentication entry points,
-dashboard, four tool workspaces, signed mock uploads, normalized mock jobs,
+dashboard, launch tool workspaces, signed mock uploads, normalized mock jobs,
 provider abstractions, credit/payment boundaries, and the PostgreSQL migration.
+
+The first launch surface is focused on everyday AI outcomes users are more
+likely to pay for:
+
+- Image AI: background remover, background changer, image upscaler, image
+  enhancer, face enhancer, object remover, old-photo restoration, AI image
+  generator with optional reference editing, and product-background generator
+- Video AI: image-to-video, text-to-video, video-to-video, video enhancer,
+  video background remover, and automatic subtitles
+- Audio AI: noise remover and speech-to-text
 
 ## Local setup
 

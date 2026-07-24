@@ -23,7 +23,25 @@ create table public.jobs (
   anonymous_key text,
   idempotency_key text not null,
   tool text not null check (
-    tool in ('background-remover', 'image-upscaler', 'image-enhancer', 'ai-image-generator')
+    tool in (
+      'background-remover',
+      'background-changer',
+      'image-upscaler',
+      'image-enhancer',
+      'face-enhancer',
+      'object-remover',
+      'ai-image-generator',
+      'old-photo-restoration',
+      'product-background-generator',
+      'image-to-video',
+      'text-to-video',
+      'video-to-video',
+      'video-enhancer',
+      'video-background-remover',
+      'automatic-subtitles',
+      'noise-remover',
+      'speech-to-text'
+    )
   ),
   provider text not null,
   model text not null,
