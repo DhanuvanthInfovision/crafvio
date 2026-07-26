@@ -5,15 +5,19 @@ import { type FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ChevronDown,
+  Check,
   Coins,
+  CreditCard,
   ImageIcon,
   LogOut,
   Mail,
   Search,
   Sparkles,
   UserCircle,
+  X,
 } from "lucide-react";
 import { toolCategories, toolCategoryMeta, tools } from "@/lib/tool-catalog";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const searchableTools = [
   ...tools.map((tool) => ({
@@ -92,6 +96,7 @@ export function AppShell({
 }) {
   const router = useRouter();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [pricingOpen, setPricingOpen] = useState(false);
   const [openCategory, setOpenCategory] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -120,14 +125,14 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f5f0] text-slate-950">
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[#f5f5f0]/90 backdrop-blur-xl">
+    <div className="min-h-screen bg-[#f5f5f0] text-slate-950 dark:bg-[#0b1220] dark:text-slate-50">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-[#f5f5f0]/90 backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1220]/90">
         <div className="mx-auto flex h-18 max-w-[1500px] items-center justify-between gap-4 px-4 sm:px-7">
           <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <span className="grid size-9 place-items-center rounded-xl bg-slate-950 text-[#dfff63]">
+            <span className="grid size-9 place-items-center rounded-xl bg-slate-950 text-[#dfff63] dark:bg-white dark:text-slate-950">
               <Sparkles className="size-4" />
             </span>
-            PixelForge
+            Crafvio
           </Link>
           <div className="hidden min-w-0 flex-1 items-center justify-center lg:flex">
             <nav className="flex items-center gap-7 text-sm font-medium text-slate-600">
@@ -176,9 +181,10 @@ export function AppShell({
             </nav>
           </div>
           <nav className="flex items-center gap-2">
+            <ThemeToggle />
             <form onSubmit={handleSearchSubmit} className="relative hidden w-[min(30vw,22rem)] lg:block">
               <label htmlFor="semantic-tool-search" className="sr-only">
-                Search PixelForge tools
+                Search Crafvio tools
               </label>
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
               <input
@@ -248,16 +254,23 @@ export function AppShell({
                 }
               >
                 <div className="px-3 py-2">
-                  <p className="text-sm font-medium">PixelForge account</p>
+                  <p className="text-sm font-medium">Crafvio account</p>
                   <p className="mt-1 text-xs text-slate-500">Trial workspace</p>
                 </div>
-                <div className="mx-2 mb-2 flex items-center justify-between rounded-lg bg-slate-950 px-3 py-2.5 text-sm text-white">
+                <button
+                  type="button"
+                  className="mx-2 mb-2 flex w-[calc(100%-1rem)] items-center justify-between rounded-lg bg-slate-950 px-3 py-2.5 text-left text-sm text-white transition hover:bg-slate-800"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    setPricingOpen(true);
+                  }}
+                >
                   <span className="inline-flex items-center gap-2 font-medium">
                     <Coins className="size-4 text-[#dfff63]" />
                     Credits
                   </span>
                   <span className="font-semibold">5</span>
-                </div>
+                </button>
                 <Link href="/login" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100" onClick={() => setProfileOpen(false)}>
                   <LogOut className="size-4" />
                   Sign out
@@ -268,16 +281,65 @@ export function AppShell({
         </div>
       </header>
       {children}
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-[1500px] gap-8 px-4 py-10 sm:px-7 md:grid-cols-[1.2fr_repeat(4,1fr)]">
+      {pricingOpen && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/55 px-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="credit-pack-title">
+          <div className="w-full max-w-3xl overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+            <div className="flex items-start justify-between gap-4 border-b border-slate-200 p-6">
+              <div>
+                <p className="section-kicker">Credit packs</p>
+                <h2 id="credit-pack-title" className="mt-2 text-2xl font-semibold tracking-tight">Buy credits when you need HD exports</h2>
+                <p className="mt-2 text-sm leading-6 text-slate-500">
+                  Placeholder purchase boundary. Razorpay checkout will connect here.
+                </p>
+              </div>
+              <button
+                type="button"
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-slate-100 transition hover:bg-slate-200"
+                aria-label="Close credit packs"
+                onClick={() => setPricingOpen(false)}
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+            <div className="grid gap-4 p-6 md:grid-cols-2">
+              {[
+                ["Starter", "₹999", "120 credits", ["HD image exports", "Small creator tests", "Failure refunds"]],
+                ["Creator", "₹2,499", "360 credits", ["Best first paid pack", "Image + video AI", "Priority processing boundary"]],
+              ].map(([name, price, credits, features]) => (
+                <div key={name as string} className={(name === "Creator" ? "bg-slate-950 text-white" : "bg-[#f5f5f0] text-slate-950") + " rounded-[1.5rem] p-5"}>
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-lg font-semibold">{name as string}</h3>
+                    <CreditCard className={name === "Creator" ? "size-5 text-[#dfff63]" : "size-5 text-slate-400"} />
+                  </div>
+                  <p className="mt-5 text-4xl font-semibold tracking-[-.04em]">{price as string}</p>
+                  <p className={name === "Creator" ? "mt-1 text-sm text-white/55" : "mt-1 text-sm text-slate-500"}>{credits as string}</p>
+                  <ul className="mt-6 space-y-3 text-sm">
+                    {(features as string[]).map((feature) => (
+                      <li key={feature} className="flex gap-2">
+                        <Check className={name === "Creator" ? "mt-0.5 size-4 shrink-0 text-[#dfff63]" : "mt-0.5 size-4 shrink-0 text-lime-600"} />
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                  <button className={(name === "Creator" ? "bg-[#dfff63] text-slate-950 hover:bg-[#d4f253]" : "bg-slate-950 text-white hover:bg-slate-800") + " mt-7 inline-flex h-11 w-full items-center justify-center rounded-full text-sm font-semibold transition"}>
+                    Continue to Razorpay
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+      <footer className="border-t border-white/10 bg-slate-950 text-white">
+        <div className="mx-auto grid max-w-[1500px] gap-8 px-5 py-10 sm:px-8 md:grid-cols-[1.2fr_repeat(4,1fr)]">
           <div>
             <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-              <span className="grid size-9 place-items-center rounded-xl bg-slate-950 text-[#dfff63]">
+              <span className="grid size-9 place-items-center rounded-xl bg-[#dfff63] text-slate-950">
                 <Sparkles className="size-4" />
               </span>
-              PixelForge
+              Crafvio
             </Link>
-            <p className="mt-3 max-w-xs text-sm leading-6 text-slate-500">
+            <p className="mt-3 max-w-xs text-sm leading-6 text-white/50">
               A focused AI utility workspace for images today, with video,
               audio, and document tools staged next.
             </p>
@@ -290,9 +352,9 @@ export function AppShell({
               ].map(([label, Icon]) => (
                 <a
                   key={label as string}
-                  href={label === "Email" ? "mailto:hello@pixelforge.ai" : "#"}
+                  href={label === "Email" ? "mailto:hello@crafvio.ai" : "#"}
                   aria-label={label as string}
-                  className="grid size-9 place-items-center rounded-full border border-slate-200 text-slate-500 transition hover:border-slate-950 hover:text-slate-950"
+                  className="grid size-9 place-items-center rounded-full border border-white/10 text-white/45 transition hover:border-[#dfff63] hover:text-[#dfff63]"
                 >
                   <Icon className="size-4" />
                 </a>
@@ -301,10 +363,10 @@ export function AppShell({
           </div>
           {categories.map((category) => (
             <div key={category.name}>
-              <Link href={category.href} className="text-sm font-medium">{category.name}</Link>
+              <Link href={category.href} className="text-sm font-medium text-white">{category.name}</Link>
               <div className="mt-3 space-y-2">
                 {category.items.slice(0, 5).map(([label, href]) => (
-                  <Link key={label} href={href} className="block text-sm text-slate-500 hover:text-slate-950">
+                  <Link key={label} href={href} className="block text-sm text-white/45 hover:text-[#dfff63]">
                     {label}
                   </Link>
                 ))}
@@ -312,12 +374,12 @@ export function AppShell({
             </div>
           ))}
         </div>
-        <div className="mx-auto flex max-w-[1500px] flex-col gap-3 border-t border-slate-100 px-4 py-5 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-          <p>© 2026 PixelForge. All rights reserved.</p>
+        <div className="mx-auto flex max-w-[1500px] flex-col gap-3 border-t border-white/10 px-5 py-5 text-sm text-white/35 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <p>© 2026 Crafvio. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/contact" className="hover:text-slate-950">Contact</Link>
-            <Link href="/terms" className="hover:text-slate-950">Terms and conditions</Link>
-            <Link href="/privacy" className="hover:text-slate-950">Privacy policy</Link>
+            <Link href="/contact" className="hover:text-[#dfff63]">Contact</Link>
+            <Link href="/terms" className="hover:text-[#dfff63]">Terms and conditions</Link>
+            <Link href="/privacy" className="hover:text-[#dfff63]">Privacy policy</Link>
           </div>
         </div>
       </footer>

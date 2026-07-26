@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AudioLines,
   ChevronDown,
@@ -18,7 +18,9 @@ import {
 import { Card } from "@/components/ui/card";
 import { ToolWorkspace } from "@/components/tool-workspace";
 import { getTool, toolCategories, tools, type ToolSlug } from "@/lib/tool-catalog";
+import { toolImages } from "@/lib/tool-images";
 import { cn } from "@/lib/utils";
+import { useWorkspaceDebugPrefs } from "@/lib/workspace-debug";
 
 const imageIconMap: Record<ToolSlug, typeof ImageIcon> = {
   "background-remover": Scissors,
@@ -52,14 +54,112 @@ export function DashboardWorkspace({ initialSlug = "background-remover" }: { ini
     video: false,
     audio: false,
   });
+  const [debugOpen, setDebugOpen] = useState(false);
+  const { prefs, updatePrefs } = useWorkspaceDebugPrefs();
+  const sidebarRef = useRef<HTMLElement | null>(null);
+  const categoryRefs = useRef<Partial<Record<string, HTMLDivElement | null>>>({});
+  const pendingScrollCategory = useRef<string | null>(null);
 
   const activeTool = getTool(initialSlug) ?? tools[0];
-  const ActiveIcon = imageIconMap[activeTool.slug];
+  const ActiveIcon = imageIconMap[activeTool.slug] ?? Sparkles;
+
+  useEffect(() => {
+    const categoryId = pendingScrollCategory.current;
+    if (!categoryId || !openCategories[categoryId]) return;
+    pendingScrollCategory.current = null;
+
+    const node = categoryRefs.current[categoryId];
+    const sidebar = sidebarRef.current;
+    if (!node || !sidebar) return;
+
+    requestAnimationFrame(() => {
+      const padding = 12;
+      const nodeBottom = node.offsetTop + node.offsetHeight;
+      const visibleBottom = sidebar.scrollTop + sidebar.clientHeight;
+      if (nodeBottom > visibleBottom - padding) {
+        sidebar.scrollTo({
+          top: Math.max(0, nodeBottom - sidebar.clientHeight + padding),
+          behavior: "smooth",
+        });
+      }
+    });
+  }, [openCategories]);
 
   return (
-    <main className="min-h-[calc(100vh-4.5rem)] bg-[#f5f5f0]">
+    <main className="relative min-h-[calc(100vh-4.5rem)] bg-[#f5f5f0]">
+      <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2">
+        {debugOpen && (
+          <div className="w-72 rounded-[14px] border border-slate-200 bg-white p-4 shadow-2xl shadow-slate-900/15">
+            <p className="text-[10px] font-bold uppercase tracking-[.14em] text-slate-400">Debug layout</p>
+            <div className="mt-4 space-y-4">
+              <div>
+                <p className="text-xs font-semibold text-slate-700">Upload proof card</p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      ["image-only", "1:1 image"],
+                      ["hidden", "Remove card"],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={cn(
+                        "rounded-[12px] border px-2.5 py-2 text-left text-xs font-semibold transition",
+                        prefs.uploadProof === value
+                          ? "border-slate-950 bg-slate-950 text-white"
+                          : "border-slate-200 text-slate-600 hover:border-slate-400",
+                      )}
+                      onClick={() => updatePrefs({ uploadProof: value })}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-700">Showcase caption</p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      ["clean", "Image only"],
+                      ["gradient", "Gradient text"],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={cn(
+                        "rounded-[12px] border px-2.5 py-2 text-left text-xs font-semibold transition",
+                        prefs.showcaseCaption === value
+                          ? "border-slate-950 bg-slate-950 text-white"
+                          : "border-slate-200 text-slate-600 hover:border-slate-400",
+                      )}
+                      onClick={() => updatePrefs({ showcaseCaption: value })}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        <button
+          type="button"
+          className="rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-bold uppercase tracking-[.12em] text-slate-700 shadow-lg shadow-slate-900/10 transition hover:border-slate-400"
+          onClick={() => setDebugOpen((open) => !open)}
+          aria-expanded={debugOpen}
+        >
+          {debugOpen ? "Close debug" : "Debug layout"}
+        </button>
+      </div>
+
       <div className="mx-auto grid max-w-[1700px] gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[300px_minmax(0,1fr)] xl:px-7">
-        <aside className="self-start rounded-lg border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:h-[calc(100vh-7rem)] lg:overflow-auto">
+        <aside
+          ref={sidebarRef}
+          className="self-start rounded-lg border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-24 lg:h-[calc(100vh-7rem)] lg:overflow-auto"
+        >
           <div className="px-3 pb-3 pt-2">
             <p className="section-kicker">
               Tool library
@@ -72,16 +172,25 @@ export function DashboardWorkspace({ initialSlug = "background-remover" }: { ini
               const CategoryIcon = categoryIconMap[category.id];
               const isOpen = openCategories[category.id];
               return (
-                <div key={category.id} id={category.id} className="rounded-lg border border-slate-200">
+                <div
+                  key={category.id}
+                  id={category.id}
+                  ref={(node) => {
+                    categoryRefs.current[category.id] = node;
+                  }}
+                  className="rounded-lg border border-slate-200"
+                >
                   <button
                     type="button"
                     className="flex w-full items-center gap-3 px-3 py-3 text-left"
-                    onClick={() =>
+                    onClick={() => {
+                      const nextOpen = !isOpen;
+                      if (nextOpen) pendingScrollCategory.current = category.id;
                       setOpenCategories((current) => ({
                         ...current,
-                        [category.id]: !current[category.id],
-                      }))
-                    }
+                        [category.id]: nextOpen,
+                      }));
+                    }}
                     aria-expanded={isOpen}
                   >
                     <span className="grid size-9 shrink-0 place-items-center rounded-md bg-slate-100">
@@ -103,7 +212,7 @@ export function DashboardWorkspace({ initialSlug = "background-remover" }: { ini
                   {isOpen && (
                     <div className="border-t border-slate-200 p-2">
                       {category.tools.map((tool) => {
-                        const ToolIcon = imageIconMap[tool.slug];
+                        const ToolIcon = imageIconMap[tool.slug] ?? Sparkles;
                         const isActive = tool.slug === activeTool.slug;
                         return (
                           <Link
@@ -164,9 +273,13 @@ export function DashboardWorkspace({ initialSlug = "background-remover" }: { ini
             </div>
           </div>
 
-          <ToolWorkspace key={activeTool.slug} tool={activeTool} />
+          <ToolWorkspace
+            key={activeTool.slug}
+            tool={activeTool}
+            uploadProofVariant={prefs.uploadProof}
+          />
 
-          <Card className="rounded-lg p-5 sm:p-6">
+          <Card className="rounded-[14px] p-5 sm:p-6">
             <div className="grid gap-6 lg:grid-cols-[0.82fr_1.18fr] lg:items-center">
               <div>
                 <p className="section-kicker">Showcase</p>
@@ -179,13 +292,25 @@ export function DashboardWorkspace({ initialSlug = "background-remover" }: { ini
                   solution.
                 </p>
               </div>
-              <div className="checkerboard relative min-h-[22rem] overflow-hidden rounded-lg border border-slate-200">
-                <div className="absolute inset-8 rounded-2xl bg-gradient-to-br from-[#dfff63] via-orange-200 to-violet-200" />
-                <div className="expectation-glow absolute left-1/3 top-10 size-28 rounded-full bg-white/70 blur-xl" />
-                <div className="absolute inset-y-0 left-1/2 border-l-2 border-white shadow-xl" />
-                <div className="absolute bottom-4 left-4 rounded-full bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white">
-                  GIF/video placeholder
-                </div>
+              <div
+                className="relative min-h-[22rem] overflow-hidden rounded-[14px] border border-slate-200 bg-cover bg-center"
+                style={{ backgroundImage: `url('${toolImages[activeTool.slug]}')` }}
+                role="img"
+                aria-label={`${activeTool.name} showcase preview`}
+              >
+                {prefs.showcaseCaption === "gradient" && (
+                  <>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/80 to-transparent" />
+                    <div className="absolute bottom-0 left-0 right-0 p-5">
+                      <p className="text-[10px] font-bold uppercase tracking-[.16em] text-white/55">
+                        Example output
+                      </p>
+                      <p className="mt-1 text-lg font-semibold tracking-tight text-white">
+                        {activeTool.name} result preview
+                      </p>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </Card>
@@ -203,18 +328,21 @@ export function DashboardWorkspace({ initialSlug = "background-remover" }: { ini
             </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {tools.map((tool) => {
-                const ToolIcon = imageIconMap[tool.slug];
+                const ToolIcon = imageIconMap[tool.slug] ?? Sparkles;
                 return (
                   <Link
                     key={tool.slug}
                     href={`/tools/${tool.slug}`}
                     className="group overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/8"
                   >
-                    <div className="checkerboard relative h-40 overflow-hidden">
-                      <div className={`absolute inset-5 rounded-2xl tool-icon-${tool.accent}`} />
-                      <div className="absolute inset-0 grid place-items-center">
-                        <span className={`grid size-16 place-items-center rounded-2xl tool-icon-${tool.accent}`}>
-                          <ToolIcon className="size-7" />
+                    <div
+                      className="relative h-40 overflow-hidden bg-cover bg-center transition duration-500 group-hover:scale-[1.03]"
+                      style={{ backgroundImage: `url('${toolImages[tool.slug]}')` }}
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
+                      <div className="absolute bottom-3 left-3">
+                        <span className="grid size-11 place-items-center rounded-2xl bg-[#dfff63] text-slate-950 shadow-lg">
+                          <ToolIcon className="size-5" />
                         </span>
                       </div>
                     </div>

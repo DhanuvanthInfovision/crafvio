@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
 
-const geistSans = Geist({
+const geistSans = Plus_Jakarta_Sans({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
@@ -18,37 +18,63 @@ export async function generateMetadata(): Promise<Metadata> {
   const host =
     requestHeaders.get("x-forwarded-host") ??
     requestHeaders.get("host") ??
-    "pixelforge.tools";
+    "crafvio.ai";
   const protocol =
     requestHeaders.get("x-forwarded-proto") ??
     (host.startsWith("localhost") ? "http" : "https");
   const origin = `${protocol}://${host}`;
-  const title = "PixelForge — AI image tools that get to done";
+  const title = "Crafvio — AI Image, Video & Audio Tools in One Workspace";
   const description =
-    "Remove backgrounds, upscale, enhance, and generate images with clear credit pricing and no software to install.";
+    "Crafvio is an AI creative toolkit for background removal, upscaling, enhancement, image generation, text-to-video, subtitles, and audio cleanup — with clear credit pricing and no software to install.";
 
   return {
     metadataBase: new URL(origin),
     title: {
       default: title,
-      template: "%s · PixelForge",
+      template: "%s · Crafvio",
     },
     description,
+    keywords: [
+      "AI image tools",
+      "background remover",
+      "image upscaler",
+      "AI image generator",
+      "text to video",
+      "video background remover",
+      "AI audio cleanup",
+      "speech to text",
+      "Crafvio",
+    ],
     icons: {
       icon: "/favicon.svg",
       shortcut: "/favicon.svg",
+    },
+    alternates: {
+      canonical: "/",
     },
     openGraph: {
       title,
       description,
       type: "website",
-      images: [{ url: `${origin}/og.png`, width: 1536, height: 1024, alt: "PixelForge before-and-after image tools" }],
+      siteName: "Crafvio",
+      images: [
+        {
+          url: `${origin}/og.png`,
+          width: 1536,
+          height: 1024,
+          alt: "Crafvio AI toolkit for image, video, and audio workflows",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
       images: [`${origin}/og.png`],
+    },
+    robots: {
+      index: true,
+      follow: true,
     },
   };
 }
@@ -57,8 +83,15 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var k="crafvio_theme";var t=localStorage.getItem(k);if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}var r=document.documentElement;r.classList.toggle("dark",t==="dark");r.style.colorScheme=t;r.dataset.theme=t;}catch(e){}})();`,
+          }}
+        />
+      </head>
+      <body className={`${geistSans.variable} ${geistMono.variable} bg-background text-foreground`}>
         {children}
       </body>
     </html>

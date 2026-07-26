@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
@@ -20,7 +21,9 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ToolConfiguration, ToolDefinition } from "@/lib/tool-catalog";
+import { toolImages } from "@/lib/tool-images";
 import { cn } from "@/lib/utils";
+import type { UploadProofVariant } from "@/lib/workspace-debug";
 
 type UiStatus = "idle" | "uploading" | "processing" | "success" | "error";
 type MaskPoint = { x: number; y: number };
@@ -101,7 +104,18 @@ function getEstimatedTokens(tool: ToolDefinition) {
   }[tool.input];
 }
 
-export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
+function getProofImage(tool: ToolDefinition) {
+  return toolImages[tool.slug];
+}
+
+export function ToolWorkspace({
+  tool,
+  uploadProofVariant = "image-only",
+}: {
+  tool: ToolDefinition;
+  uploadProofVariant?: UploadProofVariant;
+}) {
+  const router = useRouter();
   const [mode, setMode] = useState(tool.modes[0]);
   const [modelTier, setModelTier] = useState(tool.modelTiers[0]);
   const [status, setStatus] = useState<UiStatus>("idle");
@@ -112,17 +126,46 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
   const [prompt, setPrompt] = useState("");
   const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [comparePosition, setComparePosition] = useState(52);
+  const [comparePosition, setComparePosition] = useState(50);
+  const [isCompareDragging, setIsCompareDragging] = useState(false);
+  const [compareWidth, setCompareWidth] = useState(0);
   const [maskPoints, setMaskPoints] = useState<MaskPoint[]>([]);
   const [rectangle, setRectangle] = useState({ x: 0.38, y: 0.28, width: 0.24, height: 0.22 });
   const [brushSize, setBrushSize] = useState(28);
   const [ownershipConfirmed, setOwnershipConfirmed] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const effectiveConfigurations = tool.configurations?.length ? tool.configurations : defaultConfigurations[tool.input];
-  const [configurationValues, setConfigurationValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(effectiveConfigurations.map((configuration) => [configuration.id, configuration.defaultValue])),
-  );
+  const compareRef = useRef<HTMLDivElement>(null);
+  const [configurationValues, setConfigurationValues] = useState<Record<string, string>>(() => {
+    const initialConfigurations = tool.configurations?.length
+      ? tool.configurations
+      : defaultConfigurations[tool.input];
+    return Object.fromEntries(
+      initialConfigurations.map((configuration) => [configuration.id, configuration.defaultValue]),
+    );
+  });
+
+  useEffect(() => {
+    const node = compareRef.current;
+    if (!node) return undefined;
+    const syncWidth = () => setCompareWidth(node.clientWidth);
+    syncWidth();
+    const observer = new ResizeObserver(syncWidth);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [status, result, preview]);
+
+  const effectiveConfigurations = tool.configurations?.length
+    ? tool.configurations
+    : defaultConfigurations[tool.input];
   const estimatedTokens = getEstimatedTokens(tool);
+  const selectedAspectRatio = configurationValues.aspectRatio ?? "1:1";
+  const [aspectWidth, aspectHeight] = selectedAspectRatio.split(":").map(Number);
+  const promptPreviewStyle = {
+    aspectRatio: `${aspectWidth} / ${aspectHeight}`,
+    maxHeight: "min(52vh, 480px)",
+    width: `min(100%, calc(min(52vh, 480px) * ${aspectWidth / Math.max(aspectHeight, 1)}))`,
+    height: "auto",
+  } as const;
 
   const isObjectRemover = tool.slug === "object-remover";
   const isBrushMode = isObjectRemover && mode === "Brush mask";
@@ -131,6 +174,35 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
       ? maskPoints.length > 0
       : true
     : true;
+
+  function updateCompareFromClientX(clientX: number) {
+    const node = compareRef.current;
+    if (!node) return;
+    const bounds = node.getBoundingClientRect();
+    if (bounds.width <= 0) return;
+    const next = ((clientX - bounds.left) / bounds.width) * 100;
+    setComparePosition(Math.min(100, Math.max(0, next)));
+  }
+
+  function onComparePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setIsCompareDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    updateCompareFromClientX(event.clientX);
+  }
+
+  function onComparePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (!isCompareDragging) return;
+    updateCompareFromClientX(event.clientX);
+  }
+
+  function onComparePointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    if (!isCompareDragging) return;
+    setIsCompareDragging(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  }
 
   function selectFile(nextFile?: File) {
     if (!nextFile) return;
@@ -172,7 +244,7 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
     setMaskPoints([]);
     setRectangle({ x: 0.38, y: 0.28, width: 0.24, height: 0.22 });
     setOwnershipConfirmed(false);
-    setComparePosition(52);
+    setComparePosition(50);
     if (inputRef.current) inputRef.current.value = "";
   }
 
@@ -210,6 +282,10 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
     if (isObjectRemover && !maskReady) {
       setError("Mark the object or distraction you want to remove.");
       setStatus("error");
+      return;
+    }
+    if (window.localStorage.getItem("crafvio_demo_signed_in") !== "true") {
+      router.push(`/login?next=/tools/${tool.slug}`);
       return;
     }
 
@@ -282,43 +358,117 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
   const hasInput = tool.input === "prompt" ? prompt.trim().length > 0 || Boolean(file) : Boolean(file);
   const showSettings = hasInput || waiting || status === "success";
   const compactEmptyUpload = tool.input !== "prompt" && !showSettings;
-  const imageAspectRatio = imageSize ? `${imageSize.width} / ${imageSize.height}` : "16 / 10";
   const isVideoPreview = file?.type.startsWith("video/") && preview;
+  const sourceAspect = imageSize ? imageSize.width / imageSize.height : 4 / 3;
+  const fitFrameStyle = {
+    aspectRatio: `${sourceAspect}`,
+    maxHeight: "min(62vh, 560px)",
+    width: `min(100%, calc(min(62vh, 560px) * ${sourceAspect}))`,
+  } as const;
 
   return (
-    <div className={cn("grid gap-5 xl:items-start", showSettings && "xl:grid-cols-[minmax(0,1fr)_380px]")}>
+    <div
+      className={cn(
+        "grid gap-5",
+        showSettings && "xl:grid-cols-[minmax(0,1fr)_300px]",
+      )}
+    >
       <section
         className={cn(
-          "overflow-hidden rounded-lg border border-slate-200 bg-white",
-          compactEmptyUpload ? "min-h-[430px]" : "min-h-[590px]",
-          showSettings && "xl:sticky xl:top-24",
+          "w-full overflow-hidden rounded-[14px] border border-slate-200 bg-white",
+          compactEmptyUpload && "min-h-[430px]",
+          tool.input === "prompt" && !showSettings && "min-h-[520px]",
+          // Keep the preview in view while scrolling through tall job settings,
+          // then release once that settings column ends (showcase continues below).
+          showSettings && "h-fit self-start xl:sticky xl:top-24 xl:z-10",
         )}
       >
         {status === "success" && result ? (
-          <div className="flex min-h-[590px] flex-col">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+          <div className="flex flex-col">
+            <div className="flex items-center border-b border-slate-200 px-6 py-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
                 <span className="grid size-6 place-items-center rounded-full bg-emerald-100">
                   <Check className="size-3.5" />
                 </span>
                 Result ready
               </div>
-              <button
-                className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600"
-                onClick={resetWorkspace}
-              >
-                <RefreshCw className="size-4" /> Start over
-              </button>
             </div>
-            <div className="checkerboard relative flex min-h-[430px] flex-1 items-center justify-center overflow-hidden p-4">
+            <div className="checkerboard flex w-full items-center justify-center overflow-hidden p-4">
               {preview && tool.input === "image" ? (
                 <div
-                  className="relative w-full max-w-6xl overflow-hidden rounded-lg"
-                  style={{ aspectRatio: imageAspectRatio }}
+                  ref={compareRef}
+                  className="relative max-w-full cursor-ew-resize touch-none overflow-hidden rounded-[14px] select-none"
+                  style={fitFrameStyle}
+                  onPointerDown={onComparePointerDown}
+                  onPointerMove={onComparePointerMove}
+                  onPointerUp={onComparePointerUp}
+                  onPointerCancel={onComparePointerUp}
+                  role="slider"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(comparePosition)}
+                  aria-label="Before and after comparison"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowLeft") {
+                      event.preventDefault();
+                      setComparePosition((current) => Math.max(0, current - 2));
+                    }
+                    if (event.key === "ArrowRight") {
+                      event.preventDefault();
+                      setComparePosition((current) => Math.min(100, current + 2));
+                    }
+                  }}
                 >
                   <Image
-                    src={preview}
-                    alt="Original source"
+                    src={result}
+                    alt="After result"
+                    fill
+                    unoptimized
+                    className="object-contain"
+                    draggable={false}
+                  />
+                  <div
+                    className="absolute inset-y-0 left-0 overflow-hidden"
+                    style={{ width: `${comparePosition}%` }}
+                  >
+                    <div className="relative h-full" style={{ width: compareWidth || "100%" }}>
+                      <Image
+                        src={preview}
+                        alt="Before original"
+                        fill
+                        unoptimized
+                        className="object-contain"
+                        draggable={false}
+                        onLoadingComplete={(image) =>
+                          setImageSize({ width: image.naturalWidth, height: image.naturalHeight })
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div
+                    className="pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.35)]"
+                    style={{ left: `${comparePosition}%`, transform: "translateX(-50%)" }}
+                  >
+                    <span className="absolute top-1/2 left-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-slate-950 shadow-xl">
+                      <span className="flex gap-0.5">
+                        <span className="h-3 w-0.5 rounded-full bg-slate-950" />
+                        <span className="h-3 w-0.5 rounded-full bg-slate-950" />
+                      </span>
+                    </span>
+                  </div>
+                  <div className="pointer-events-none absolute top-4 left-4 rounded-full bg-slate-950/85 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+                    Before
+                  </div>
+                  <div className="pointer-events-none absolute top-4 right-4 rounded-full bg-slate-950/85 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur">
+                    After
+                  </div>
+                </div>
+              ) : tool.input === "prompt" && tool.category !== "video" ? (
+                <div className="relative max-w-full overflow-hidden rounded-[14px]" style={promptPreviewStyle}>
+                  <Image
+                    src={result}
+                    alt={`${tool.name} result`}
                     fill
                     unoptimized
                     className="object-contain"
@@ -326,38 +476,9 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
                       setImageSize({ width: image.naturalWidth, height: image.naturalHeight })
                     }
                   />
-                  <div
-                    className="absolute inset-y-0 left-0 overflow-hidden border-r-2 border-white shadow-[8px_0_24px_rgba(15,23,42,0.22)]"
-                    style={{ width: `${comparePosition}%` }}
-                  >
-                    <div className="relative h-full" style={{ width: `${10000 / comparePosition}%` }}>
-                      <Image src={result} alt={`${tool.name} result`} fill unoptimized className="object-contain" />
-                    </div>
-                  </div>
-                  <div
-                    className="pointer-events-none absolute top-1/2 z-20 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-slate-950 shadow-xl"
-                    style={{ left: `${comparePosition}%` }}
-                  >
-                    <span className="h-4 w-0.5 rounded-full bg-slate-950" />
-                  </div>
-                  <input
-                    className="absolute inset-x-8 bottom-5 z-30 accent-[#dfff63]"
-                    type="range"
-                    min="15"
-                    max="85"
-                    value={comparePosition}
-                    onChange={(event) => setComparePosition(Number(event.target.value))}
-                    aria-label="Before and after comparison"
-                  />
-                  <div className="absolute bottom-14 left-1/2 flex -translate-x-1/2 overflow-hidden rounded-full bg-slate-950/90 p-1 text-xs font-semibold text-white shadow-xl">
-                    <span className="rounded-full bg-white px-4 py-2 text-slate-950">Result</span>
-                    <span className="px-4 py-2">Original</span>
-                  </div>
                 </div>
-              ) : tool.input === "prompt" && tool.category !== "video" ? (
-                <Image src={result} alt={`${tool.name} result`} fill unoptimized className="object-contain" />
               ) : tool.category === "video" ? (
-                <div className="grid h-full min-h-[430px] place-items-center p-8 text-center">
+                <div className="grid min-h-[280px] place-items-center p-8 text-center">
                   <div>
                     <div className="mx-auto grid size-20 place-items-center rounded-lg bg-slate-950 text-[#dfff63] shadow-sm">
                       <Sparkles className="size-8" />
@@ -369,7 +490,7 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
                   </div>
                 </div>
               ) : (
-                <div className="grid h-full min-h-[430px] place-items-center p-8 text-center">
+                <div className="grid min-h-[280px] place-items-center p-8 text-center">
                   <div>
                     <div className="mx-auto grid size-20 place-items-center rounded-lg bg-white shadow-sm ring-1 ring-slate-200">
                       <FileText className="size-8 text-slate-500" />
@@ -414,8 +535,13 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
             </div>
           </div>
         ) : tool.input === "prompt" ? (
-          <div className="grid min-h-[590px] gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(280px,0.75fr)]">
-            <div className="flex flex-col rounded-lg border border-slate-200 bg-slate-50 p-4 sm:p-5">
+          <div
+            className={cn(
+              "gap-5 p-5 sm:p-6",
+              showSettings ? "flex flex-col" : "grid min-h-[520px] lg:grid-cols-2 lg:items-stretch",
+            )}
+          >
+            <div className="flex flex-col rounded-[14px] border border-slate-200 bg-slate-50 p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <span className="grid size-10 place-items-center rounded-lg bg-violet-100 text-violet-700">
                   <Sparkles className="size-5" />
@@ -430,7 +556,7 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
                 <button
                   type="button"
                   className={cn(
-                    "mt-5 rounded-lg border border-dashed border-slate-300 bg-white p-4 text-left transition hover:border-slate-500",
+                    "mt-5 rounded-[14px] border border-dashed border-slate-300 bg-white p-4 text-left transition hover:border-slate-500",
                     file && "border-solid border-slate-200",
                   )}
                   onClick={() => inputRef.current?.click()}
@@ -462,7 +588,10 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
               <textarea
                 value={prompt}
                 onChange={(event) => setPrompt(event.target.value)}
-                className="mt-5 min-h-44 flex-1 resize-none rounded-lg border border-slate-200 bg-white p-5 text-base leading-7 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
+                className={cn(
+                  "mt-5 w-full resize-y rounded-[14px] border border-slate-200 bg-white p-5 text-base leading-7 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-4 focus:ring-slate-100",
+                  showSettings ? "min-h-36" : "min-h-44 flex-1",
+                )}
                 placeholder={
                   tool.category === "video"
                     ? "A cinematic product reveal with smooth camera motion, soft studio lighting, and a premium ad feel..."
@@ -476,42 +605,50 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-              <div className="checkerboard relative min-h-[22rem]">
-                {preview && file?.type.startsWith("image/") ? (
-                  <Image src={preview} alt="Reference preview" fill unoptimized className="object-contain p-4" />
-                ) : (
-                  <>
-                    <div className="absolute inset-8 rounded-2xl bg-gradient-to-br from-[#dfff63] via-sky-200 to-violet-200" />
-                    <div className="absolute inset-y-0 left-1/2 border-l-2 border-white shadow-xl" />
-                    <div className="absolute bottom-4 left-4 rounded-full bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white">
-                      Example result preview
-                    </div>
-                  </>
-                )}
+            <div
+              className={cn(
+                "flex flex-col overflow-hidden rounded-[14px] border border-slate-200 bg-white",
+                !showSettings && "min-h-[22rem]",
+              )}
+            >
+              <div className="checkerboard flex flex-1 items-center justify-center p-3">
+                <div className="relative max-w-full overflow-hidden rounded-[12px]" style={promptPreviewStyle}>
+                  {preview && file?.type.startsWith("image/") ? (
+                    <Image src={preview} alt="Reference preview" fill unoptimized className="object-contain" />
+                  ) : (
+                    <div
+                      className="absolute inset-0 bg-cover bg-center"
+                      style={{ backgroundImage: `url('${getProofImage(tool)}')` }}
+                      role="img"
+                      aria-label={`${tool.name} example preview`}
+                    />
+                  )}
+                </div>
               </div>
-              <div className="p-4">
+              <div className="border-t border-slate-200 p-4">
                 <p className="text-sm font-semibold">
                   {tool.category === "video" ? "Generated video will appear here" : "Generated image will appear here"}
                 </p>
                 <p className="mt-1 text-xs leading-5 text-slate-500">
-                  The final asset preview and download controls will replace this placeholder after processing.
+                  {showSettings
+                    ? "Preview moved below your prompt so job settings can sit beside this workspace."
+                    : "Start typing to open job settings on the right and keep writing with a full-width prompt."}
                 </p>
               </div>
             </div>
           </div>
         ) : file ? (
-          <div className="flex min-h-[590px] flex-col">
+          <div className="flex w-full flex-col">
             {preview && tool.input === "image" ? (
               <div
                 className={cn(
-                  "checkerboard relative flex min-h-[590px] flex-1 items-center justify-center p-4",
+                  "checkerboard relative flex w-full items-center justify-center p-4",
                   isObjectRemover && "cursor-crosshair",
                 )}
               >
                 <div
-                  className="relative w-full max-w-6xl overflow-hidden rounded-lg"
-                  style={{ aspectRatio: imageAspectRatio }}
+                  className="relative max-w-full overflow-hidden rounded-[14px]"
+                  style={fitFrameStyle}
                   onPointerDown={updateMaskFromPointer}
                 >
                   <Image
@@ -700,14 +837,20 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
           >
             <div
               className={cn(
-                "grid w-full max-w-4xl items-center gap-8 rounded-2xl border-2 border-dashed p-6 transition md:grid-cols-[0.95fr_1.05fr] md:p-8",
+                "grid w-full max-w-4xl items-center gap-8 rounded-2xl border-2 border-dashed p-6 transition md:p-8",
+                uploadProofVariant === "image-only" && "md:grid-cols-[0.95fr_1.05fr]",
                 isDragging
                   ? "border-slate-950 bg-[#dfff63]/25 shadow-[0_0_0_6px_rgba(223,255,99,0.35)]"
                   : "border-slate-300 bg-white/70 hover:border-slate-500 hover:bg-white",
               )}
             >
-              <div className="text-center md:text-left">
-                <div className="mx-auto grid size-16 place-items-center rounded-lg bg-[#dfff63] md:mx-0">
+              <div className={cn("text-center", uploadProofVariant === "image-only" && "md:text-left")}>
+                <div
+                  className={cn(
+                    "mx-auto grid size-16 place-items-center rounded-lg bg-[#dfff63]",
+                    uploadProofVariant === "image-only" && "md:mx-0",
+                  )}
+                >
                   <UploadCloud className="size-7" />
                 </div>
                 <h2 className="mt-5 text-2xl font-semibold">{tool.uploadTitle}</h2>
@@ -718,26 +861,16 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
                   Choose file
                 </Button>
               </div>
-              <div className="hidden overflow-hidden rounded-lg border border-slate-200 bg-white text-left shadow-sm md:block">
-                <div className="checkerboard relative h-44">
-                  <div className="absolute inset-5 rounded-lg bg-gradient-to-br from-orange-200 via-rose-200 to-violet-200" />
-                  <div className="absolute inset-y-0 left-1/2 border-l-2 border-white shadow-lg" />
-                  <div className="absolute bottom-3 left-3 rounded-full bg-slate-950 px-3 py-1.5 text-xs font-semibold text-white">
-                    Before
-                  </div>
-                  <div className="absolute bottom-3 right-3 rounded-full bg-[#dfff63] px-3 py-1.5 text-xs font-semibold text-slate-950">
-                    After
-                  </div>
+              {uploadProofVariant === "image-only" && (
+                <div className="relative hidden overflow-hidden rounded-[14px] border border-slate-200 bg-white shadow-sm md:block">
+                  <div
+                    className="aspect-square bg-cover bg-center"
+                    style={{ backgroundImage: `url('${getProofImage(tool)}')` }}
+                    role="img"
+                    aria-label={`${tool.name} example output`}
+                  />
                 </div>
-                <div className="p-4">
-                  <p className="text-sm font-semibold">
-                    {tool.category === "video" ? "Short proof video placeholder" : "Preview the outcome first"}
-                  </p>
-                  <p className="mt-1 text-xs leading-5 text-slate-500">
-                    This space will show a GIF, video sample, or before-and-after proof for the selected tool.
-                  </p>
-                </div>
-              </div>
+              )}
             </div>
           </div>
         )}
@@ -751,7 +884,7 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
       </section>
 
       {showSettings && (
-      <aside className="self-start rounded-lg border border-slate-200 bg-white p-6">
+      <aside className="w-full rounded-[14px] border border-slate-200 bg-white p-5">
         <p className="text-xs font-semibold uppercase tracking-[.15em] text-slate-400">Job settings</p>
         <h2 className="mt-2 text-xl font-semibold">{tool.shortName}</h2>
         <div className="mt-7">
@@ -919,6 +1052,21 @@ export function ToolWorkspace({ tool }: { tool: ToolDefinition }) {
                 : `Process file · ${tool.credits} credits`}
           {!waiting && <ArrowRight className="size-4" />}
         </Button>
+        <Button
+          className="mt-3 w-full"
+          variant="secondary"
+          size="lg"
+          type="button"
+          onClick={resetWorkspace}
+          disabled={waiting}
+        >
+          <RefreshCw className="size-4" /> Start over
+        </Button>
+        {tool.slug === "background-remover" && (
+          <p className="mt-3 text-xs leading-5 text-slate-500">
+            Transparent PNG is always used for cutouts, so format options stay fixed.
+          </p>
+        )}
         <div className="mt-5 flex gap-2.5 text-xs leading-5 text-slate-500">
           <LockKeyhole className="mt-0.5 size-4 shrink-0" />
           <p>

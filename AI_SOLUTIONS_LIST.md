@@ -1,4 +1,4 @@
-# PixelForge AI solutions list
+# Crafvio AI solutions list
 
 This is the AI-first launch catalog. It focuses on outcomes people are more
 likely to evaluate for quality and pay for, instead of generic free utilities.

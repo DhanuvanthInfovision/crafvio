@@ -4,7 +4,7 @@ import { DashboardWorkspace } from "@/components/dashboard-workspace";
 
 export const metadata: Metadata = {
   title: "Tools",
-  description: "Open PixelForge image, video, and audio AI tools.",
+  description: "Open Crafvio image, video, and audio AI tools.",
 };
 
 export default function ToolsPage() {

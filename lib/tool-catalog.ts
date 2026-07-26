@@ -109,6 +109,16 @@ export const tools: ToolDefinition[] = [
     uploadHelp: "JPG, PNG, and WebP up to 15 MB. Preview first, HD uses credits.",
     searchPhrases: ["remove background", "transparent background", "cutout", "remove bg"],
     modelUseCase: "Segmentation/cutout model with transparent PNG output.",
+    configurations: [
+      {
+        id: "quality",
+        label: "Quality",
+        type: "select",
+        defaultValue: "Standard",
+        options: ["Preview", "Standard", "High"],
+        help: "Output is always a transparent PNG.",
+      },
+    ],
   },
   {
     slug: "background-changer",
@@ -131,6 +141,22 @@ export const tools: ToolDefinition[] = [
     uploadHelp: "Use your own product, portrait, or object photo and describe the new background.",
     searchPhrases: ["change background", "replace background", "product background", "studio background"],
     modelUseCase: "Background removal plus generative replacement or compositing model.",
+    configurations: [
+      {
+        id: "quality",
+        label: "Quality",
+        type: "select",
+        defaultValue: "Standard",
+        options: ["Preview", "Standard", "High"],
+      },
+      {
+        id: "outputFormat",
+        label: "Output format",
+        type: "select",
+        defaultValue: "JPEG",
+        options: ["JPEG", "PNG", "WebP"],
+      },
+    ],
   },
   {
     slug: "image-upscaler",
@@ -153,6 +179,15 @@ export const tools: ToolDefinition[] = [
     uploadHelp: "Preview before HD export. Best for low-resolution or compressed images.",
     searchPhrases: ["upscale image", "make image larger", "increase resolution", "sharpen image"],
     modelUseCase: "Super-resolution model with fast and quality variants.",
+    configurations: [
+      {
+        id: "outputFormat",
+        label: "Output format",
+        type: "select",
+        defaultValue: "PNG",
+        options: ["PNG", "JPEG", "WebP"],
+      },
+    ],
   },
   {
     slug: "image-enhancer",
@@ -175,6 +210,15 @@ export const tools: ToolDefinition[] = [
     uploadHelp: "Great for dull, blurry, dark, or compressed photos.",
     searchPhrases: ["enhance photo", "fix image", "improve clarity", "make photo clear"],
     modelUseCase: "Image restoration/enhancement model with optional face-aware mode.",
+    configurations: [
+      {
+        id: "outputFormat",
+        label: "Output format",
+        type: "select",
+        defaultValue: "JPEG",
+        options: ["JPEG", "PNG", "WebP"],
+      },
+    ],
   },
   {
     slug: "face-enhancer",
@@ -197,6 +241,15 @@ export const tools: ToolDefinition[] = [
     uploadHelp: "Best for faces you own or have permission to edit.",
     searchPhrases: ["face enhancer", "enhance selfie", "fix portrait", "clear face"],
     modelUseCase: "Face restoration model with conservative natural output.",
+    configurations: [
+      {
+        id: "outputFormat",
+        label: "Output format",
+        type: "select",
+        defaultValue: "JPEG",
+        options: ["JPEG", "PNG", "WebP"],
+      },
+    ],
   },
   {
     slug: "object-remover",
@@ -219,6 +272,15 @@ export const tools: ToolDefinition[] = [
     uploadHelp: "For objects, text, or distractions in images you own or can modify.",
     searchPhrases: ["object remover", "remove object", "erase text", "remove distraction"],
     modelUseCase: "Inpainting/eraser model with mask support and safe ownership confirmation.",
+    configurations: [
+      {
+        id: "outputFormat",
+        label: "Output format",
+        type: "select",
+        defaultValue: "PNG",
+        options: ["PNG", "JPEG", "WebP"],
+      },
+    ],
   },
   {
     slug: "old-photo-restoration",
@@ -241,6 +303,15 @@ export const tools: ToolDefinition[] = [
     uploadHelp: "Works best with scanned photos or clear phone captures.",
     searchPhrases: ["restore old photo", "repair photo", "colorize photo", "fix damaged photo"],
     modelUseCase: "Restoration/editing model for scratches, blur, fading, and optional colorization.",
+    configurations: [
+      {
+        id: "outputFormat",
+        label: "Output format",
+        type: "select",
+        defaultValue: "JPEG",
+        options: ["JPEG", "PNG"],
+      },
+    ],
   },
   {
     slug: "ai-image-generator",
@@ -303,6 +374,15 @@ export const tools: ToolDefinition[] = [
     uploadHelp: "Best with one clear product or object in the frame.",
     searchPhrases: ["product background", "product photo", "ai product scene", "ecommerce image"],
     modelUseCase: "Cutout plus generative background model for ecommerce/product photography.",
+    configurations: [
+      {
+        id: "outputFormat",
+        label: "Output format",
+        type: "select",
+        defaultValue: "JPEG",
+        options: ["JPEG", "PNG", "WebP"],
+      },
+    ],
   },
   {
     slug: "image-to-video",
@@ -471,6 +551,16 @@ export const tools: ToolDefinition[] = [
     uploadHelp: "Use short clips first. Background removal is expensive and should be credit-based.",
     searchPhrases: ["remove video background", "video cutout", "transparent video", "green screen"],
     modelUseCase: "Video segmentation/background removal model with strict duration limits.",
+    configurations: [
+      {
+        id: "quality",
+        label: "Output quality",
+        type: "select",
+        defaultValue: "Standard",
+        options: ["Preview", "Standard", "High"],
+        help: "Transparent or solid-background MP4 export depending on provider support.",
+      },
+    ],
   },
   {
     slug: "automatic-subtitles",
@@ -515,6 +605,15 @@ export const tools: ToolDefinition[] = [
     uploadHelp: "Short voice clips can be previewed before paid longer processing.",
     searchPhrases: ["remove noise", "clean audio", "voice enhancer", "podcast cleanup"],
     modelUseCase: "Audio denoise/voice isolation model.",
+    configurations: [
+      {
+        id: "cleanupLevel",
+        label: "Cleanup level",
+        type: "select",
+        defaultValue: "Balanced",
+        options: ["Light", "Balanced", "Strong"],
+      },
+    ],
   },
   {
     slug: "speech-to-text",
@@ -537,6 +636,15 @@ export const tools: ToolDefinition[] = [
     uploadHelp: "Short files can be tested first. Longer transcripts use credits.",
     searchPhrases: ["speech to text", "transcribe audio", "audio transcription", "voice to text"],
     modelUseCase: "Speech recognition model with optional diarization/translation later.",
+    configurations: [
+      {
+        id: "language",
+        label: "Language",
+        type: "select",
+        defaultValue: "Auto detect",
+        options: ["Auto detect", "English", "Hindi", "Spanish"],
+      },
+    ],
   },
 ];
 

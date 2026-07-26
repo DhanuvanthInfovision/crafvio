@@ -5,6 +5,6 @@ export default defineConfig({
   schema: "./db/schema.ts",
   dialect: "postgresql",
   dbCredentials: {
-    url: process.env.SUPABASE_DATABASE_URL ?? "postgresql://localhost/pixelforge",
+    url: process.env.SUPABASE_DATABASE_URL ?? "postgresql://localhost/crafvio",
   },
 });

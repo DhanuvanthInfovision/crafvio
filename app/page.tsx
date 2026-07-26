@@ -1,77 +1,192 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  AudioLines,
   Check,
-  Download,
-  Layers3,
+  Clapperboard,
+  ImageIcon,
+  Images,
   Menu,
-  MousePointer2,
-  Play,
+  Mic,
   Scissors,
   Sparkles,
   Star,
-  Upload,
+  Subtitles,
   Video,
   WandSparkles,
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { heroImages, testimonialAvatars, toolImages } from "@/lib/tool-images";
+
+const siteUrl = "https://crafvio.ai";
+
+const categories = [
+  {
+    id: "image",
+    name: "Image AI",
+    icon: ImageIcon,
+    headline: "Cutouts, upscales, cleanup, and generation",
+    copy: "Ship product shots, portraits, and campaign stills with background tools, enhancers, restoration, and prompt-based generation.",
+    href: "/tools#image",
+    tools: ["Background remover", "Image upscaler", "Object remover", "AI image generator"],
+  },
+  {
+    id: "video",
+    name: "Video AI",
+    icon: Clapperboard,
+    headline: "From stills and prompts to short motion",
+    copy: "Animate images, generate clips from text, enhance footage, remove video backgrounds, and auto-caption short-form content.",
+    href: "/tools#video",
+    tools: ["Image to video", "Text to video", "Video enhancer", "Automatic subtitles"],
+  },
+  {
+    id: "audio",
+    name: "Audio AI",
+    icon: AudioLines,
+    headline: "Cleaner speech and searchable transcripts",
+    copy: "Strip noise from voiceovers and interviews, then turn speech into text for captions, notes, and editing workflows.",
+    href: "/tools#audio",
+    tools: ["Noise remover", "Speech-to-text"],
+  },
+] as const;
 
 const featuredTools = [
   {
-    name: "Remove background",
-    slug: "background-remover",
-    note: "Transparent PNG",
-    cost: "Preview free · HD 1 credit",
+    name: "Background remover",
+    slug: "background-remover" as const,
+    note: "Transparent PNG cutouts for products, portraits, and pets.",
     icon: Scissors,
-    visual: "cutout",
-    tone: "bg-[#efffb3]",
+    image: toolImages["background-remover"],
   },
   {
-    name: "Upscale any image",
-    slug: "image-upscaler",
-    note: "2× or 4× detail",
-    cost: "From 2 credits",
+    name: "Image upscaler",
+    slug: "image-upscaler" as const,
+    note: "Recover detail for stores, thumbnails, social, and print.",
     icon: Zap,
-    visual: "upscale",
-    tone: "bg-[#e9e1ff]",
+    image: toolImages["image-upscaler"],
   },
   {
-    name: "Erase distractions",
-    slug: "object-remover",
-    note: "Brush, remove, done",
-    cost: "From 3 credits",
-    icon: Layers3,
-    visual: "erase",
-    tone: "bg-[#ffdeda]",
-  },
-  {
-    name: "Polish portraits",
-    slug: "face-enhancer",
-    note: "Natural face detail",
-    cost: "From 2 credits",
-    icon: Sparkles,
-    visual: "portrait",
-    tone: "bg-[#ffe8b8]",
-  },
-  {
-    name: "Generate a campaign",
-    slug: "ai-image-generator",
-    note: "Prompt to visual",
-    cost: "From 2 credits",
+    name: "Object remover",
+    slug: "object-remover" as const,
+    note: "Erase distractions from images you own or can modify.",
     icon: WandSparkles,
-    visual: "generate",
-    tone: "bg-[#dceaff]",
+    image: toolImages["object-remover"],
   },
   {
-    name: "Turn image into video",
-    slug: "image-to-video",
-    note: "Motion in one click",
-    cost: "From 8 credits",
-    icon: Video,
-    visual: "motion",
-    tone: "bg-[#dff7f2]",
+    name: "AI image generator",
+    slug: "ai-image-generator" as const,
+    note: "Create or edit visuals with a prompt and optional reference.",
+    icon: Sparkles,
+    image: toolImages["ai-image-generator"],
   },
+  {
+    name: "Text to video",
+    slug: "text-to-video" as const,
+    note: "Turn a prompt into a short concept, ad, or storyboard clip.",
+    icon: Video,
+    image: toolImages["text-to-video"],
+  },
+  {
+    name: "Image to video",
+    slug: "image-to-video" as const,
+    note: "Animate a still into a short motion preview for social.",
+    icon: Clapperboard,
+    image: toolImages["image-to-video"],
+  },
+  {
+    name: "Video background remover",
+    slug: "video-background-remover" as const,
+    note: "Separate a subject from short creator or product clips.",
+    icon: Scissors,
+    image: toolImages["video-background-remover"],
+  },
+  {
+    name: "Automatic subtitles",
+    slug: "automatic-subtitles" as const,
+    note: "Generate captions for reels, ads, and explainers faster.",
+    icon: Subtitles,
+    image: toolImages["automatic-subtitles"],
+  },
+  {
+    name: "Noise remover",
+    slug: "noise-remover" as const,
+    note: "Clean room tone and hiss from voiceovers and interviews.",
+    icon: Mic,
+    image: toolImages["noise-remover"],
+  },
+  {
+    name: "Speech-to-text",
+    slug: "speech-to-text" as const,
+    note: "Transcribe speech for captions, notes, and searchable copy.",
+    icon: AudioLines,
+    image: toolImages["speech-to-text"],
+  },
+  {
+    name: "Product scenes",
+    slug: "product-background-generator" as const,
+    note: "Place products in premium ecommerce-ready environments.",
+    icon: ImageIcon,
+    image: toolImages["product-background-generator"],
+  },
+  {
+    name: "Old photo restoration",
+    slug: "old-photo-restoration" as const,
+    note: "Repair faded or damaged photos while keeping the memory.",
+    icon: Images,
+    image: toolImages["old-photo-restoration"],
+  },
+] as const;
+
+const testimonials = [
+  {
+    quote:
+      "Cutouts, upscales, and product scenes live in one place. I stopped bouncing between three AI tabs every listing day.",
+    name: "Maya Chen",
+    role: "E-commerce designer",
+    avatar: testimonialAvatars.maya,
+  },
+  {
+    quote:
+      "Image-to-video plus auto subtitles gets a still into a usable reel draft before lunch.",
+    name: "Jon Blake",
+    role: "Video creator",
+    avatar: testimonialAvatars.jon,
+  },
+  {
+    quote:
+      "Credit costs show before I run a job. That predictability matters when I batch restore client archives.",
+    name: "Ana Ruiz",
+    role: "Freelance photographer",
+    avatar: testimonialAvatars.ana,
+  },
+  {
+    quote:
+      "Noise removal on voiceovers and speech-to-text for notes — audio tools I actually use weekly.",
+    name: "Ravi Mehta",
+    role: "Brand art director",
+    avatar: testimonialAvatars.ravi,
+  },
+  {
+    quote:
+      "Face enhance and background change rescued soft selfies for client reels without that plastic filter look.",
+    name: "Lina Haddad",
+    role: "Social content lead",
+    avatar: testimonialAvatars.lina,
+  },
+] as const;
+
+const trustedLogos = [
+  "NORTHSTAR",
+  "Sunday®",
+  "FORM/01",
+  "ARC STUDIO",
+  "BAZAAR",
+  "PIXEL LAB",
+  "MARKETLY",
+  "FRAMEWORK",
 ] as const;
 
 const plans = [
@@ -79,264 +194,334 @@ const plans = [
     name: "Starter",
     price: "$12",
     credits: "120 credits",
-    note: "For quick fixes and occasional posts",
-    features: ["About 120 HD cutouts", "Up to 60 image enhancements", "Full-resolution downloads"],
+    note: "For occasional cutouts, upscales, and light generation",
+    features: ["Image AI tools", "HD downloads", "Credits shown before each run"],
     featured: false,
   },
   {
     name: "Creator",
     price: "$29",
     credits: "360 credits",
-    note: "For weekly content and client work",
-    features: ["3× more creation room", "Image + short video tools", "Priority processing"],
+    note: "For weekly image, video, and short audio workflows",
+    features: ["Image + video + audio AI", "More generation runs", "Priority queue boundary"],
     featured: true,
   },
   {
     name: "Studio",
     price: "$59",
     credits: "900 credits",
-    note: "For high-volume creative teams",
-    features: ["Best credit value", "Pro-quality processing", "Shared production allowance"],
+    note: "For teams shipping many assets every month",
+    features: ["Best credit value", "Pro model routes", "Shared production allowance"],
     featured: false,
   },
 ] as const;
 
+const faqs = [
+  {
+    question: "What AI tools does Crafvio include?",
+    answer:
+      "Crafvio is an AI toolkit for images, video, and audio — including background removal, upscaling, enhancement, object removal, image generation, text-to-video, image-to-video, video cleanup, automatic subtitles, noise removal, and speech-to-text.",
+  },
+  {
+    question: "Do I need to install software?",
+    answer:
+      "No. Crafvio runs in the browser. Upload or prompt, preview results, then export when you are ready — no desktop installs required.",
+  },
+  {
+    question: "How does credit pricing work?",
+    answer:
+      "Each tool shows its credit cost before processing. Previews help you judge quality first; full-resolution exports and paid generation reserve credits so spend stays predictable.",
+  },
+  {
+    question: "Can I try tools before signing in?",
+    answer:
+      "Yes. You can explore the toolkit and tool workspaces without logging in first. Sign in when you are ready to process paid jobs or save exports to your account.",
+  },
+  {
+    question: "Is Crafvio only for image editing?",
+    answer:
+      "No. Alongside image AI, Crafvio includes video tools for motion generation and cleanup, plus audio tools for noise removal and transcription — all in one workspace.",
+  },
+] as const;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: "Crafvio",
+      url: siteUrl,
+      logo: `${siteUrl}/favicon.svg`,
+      description:
+        "AI creative toolkit for image, video, and audio processing with clear credit pricing.",
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "Crafvio",
+      publisher: { "@id": `${siteUrl}/#organization` },
+      description:
+        "AI image, video, and audio tools for creators — background removal, upscaling, generation, text-to-video, subtitles, and more.",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Crafvio",
+      applicationCategory: "MultimediaApplication",
+      operatingSystem: "Web",
+      url: siteUrl,
+      description:
+        "Browser-based AI toolkit for background removal, image upscaling, enhancement, generation, text-to-video, video cleanup, subtitles, and audio processing.",
+      offers: {
+        "@type": "AggregateOffer",
+        lowPrice: "12",
+        highPrice: "59",
+        priceCurrency: "USD",
+        offerCount: "3",
+      },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: faqs.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    },
+  ],
+};
+
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight" aria-label="PixelForge home">
+    <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight" aria-label="Crafvio home">
       <span className="grid size-9 place-items-center rounded-xl bg-slate-950 text-[#dfff63]">
         <Sparkles className="size-4" aria-hidden="true" />
       </span>
-      <span>PixelForge</span>
+      <span>Crafvio</span>
     </Link>
-  );
-}
-
-function ToolPreview({ visual }: { visual: (typeof featuredTools)[number]["visual"] }) {
-  if (visual === "cutout") {
-    return (
-      <div className="checkerboard relative h-full overflow-hidden">
-        <div className="absolute inset-y-0 left-0 w-[46%] bg-[url('/og.png')] bg-[length:265%_100%] bg-right opacity-75" />
-        <div className="absolute bottom-[-18%] right-[9%] h-[104%] w-[48%] rounded-[50%_50%_42%_44%] bg-gradient-to-br from-orange-400 via-orange-500 to-violet-700 shadow-2xl" />
-        <div className="absolute inset-y-0 left-[46%] w-px bg-white shadow-[0_0_0_1px_rgba(15,23,42,.12)]" />
-        <span className="absolute bottom-3 left-3 rounded-full bg-slate-950/75 px-2.5 py-1 text-[10px] font-semibold text-white">Before</span>
-        <span className="absolute bottom-3 right-3 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold">PNG</span>
-      </div>
-    );
-  }
-
-  if (visual === "upscale") {
-    return (
-      <div className="relative h-full bg-[url('/og.png')] bg-[length:230%_100%] bg-right">
-        <div className="absolute inset-y-0 left-0 w-1/2 backdrop-blur-[4px]" />
-        <div className="absolute inset-y-0 left-1/2 w-px bg-white" />
-        <span className="absolute left-[calc(50%-1.75rem)] top-3 rounded-full bg-white px-2.5 py-1 text-[10px] font-bold shadow">4×</span>
-        <div className="absolute bottom-3 right-3 rounded-xl bg-slate-950/80 px-3 py-2 text-white backdrop-blur">
-          <p className="text-[9px] text-white/55">OUTPUT</p>
-          <p className="text-xs font-semibold">4096 × 4096</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (visual === "erase") {
-    return (
-      <div className="relative h-full bg-[linear-gradient(145deg,#f5b7a5,#8054a8)]">
-        <div className="absolute bottom-0 left-[12%] h-[78%] w-[70%] rounded-t-[48%] bg-[#f5d1a6] shadow-2xl" />
-        <div className="absolute bottom-[18%] right-[11%] size-16 rounded-full border-2 border-dashed border-white bg-rose-500/60" />
-        <MousePointer2 className="absolute bottom-[9%] right-[4%] size-6 fill-white text-slate-950" />
-        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold">Brush selection</span>
-      </div>
-    );
-  }
-
-  if (visual === "portrait") {
-    return (
-      <div className="relative h-full overflow-hidden bg-gradient-to-br from-[#f0b993] via-[#d6888e] to-[#452f65]">
-        <div className="absolute -bottom-8 left-1/2 h-[130%] w-[60%] -translate-x-1/2 rounded-[48%_48%_35%_35%] bg-gradient-to-b from-[#402533] via-[#d09a78] to-[#211827] shadow-2xl" />
-        <Sparkles className="absolute right-[12%] top-[18%] size-8 text-[#dfff63]" />
-        <div className="absolute bottom-3 left-3 right-3 flex justify-between rounded-xl bg-slate-950/75 px-3 py-2 text-[10px] font-semibold text-white backdrop-blur">
-          <span>Natural</span><span>Face detail +42%</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (visual === "generate") {
-    return (
-      <div className="relative grid h-full grid-cols-2 gap-1 bg-slate-950 p-1">
-        <div className="rounded-l-[1.2rem] bg-gradient-to-br from-cyan-200 via-blue-500 to-violet-900" />
-        <div className="rounded-r-[1.2rem] bg-gradient-to-br from-[#dfff63] via-orange-400 to-fuchsia-700" />
-        <div className="absolute bottom-3 left-1/2 w-[82%] -translate-x-1/2 rounded-xl bg-white/90 px-3 py-2 text-[10px] font-medium shadow-lg backdrop-blur">
-          “Editorial product shot, electric color…”
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="relative h-full overflow-hidden bg-[url('/og.png')] bg-[length:245%_100%] bg-right">
-      <div className="absolute inset-0 bg-slate-950/10" />
-      <div className="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-slate-950 shadow-xl">
-        <Play className="ml-1 size-5 fill-current" />
-      </div>
-      <div className="absolute bottom-3 left-3 right-3 flex items-center gap-2 rounded-full bg-slate-950/75 px-2.5 py-2">
-        <Play className="size-3 fill-white text-white" />
-        <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/25">
-          <div className="h-full w-[62%] rounded-full bg-[#dfff63]" />
-        </div>
-        <span className="text-[9px] font-semibold text-white">0:04</span>
-      </div>
-    </div>
   );
 }
 
 export default function Home() {
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f5f4ee] text-slate-950">
-      <header className="relative z-50 mx-auto flex max-w-[90rem] items-center justify-between px-5 py-4 sm:px-8">
+    <main className="min-h-screen overflow-hidden bg-[#f5f4ee] text-slate-950 dark:bg-[#0b1220] dark:text-slate-50">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <header className="relative z-50 mx-auto flex max-w-[90rem] items-center justify-between px-8 py-4 sm:px-14 xl:px-20">
         <Logo />
-        <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex" aria-label="Main navigation">
-          <a href="#tools" className="hover:text-slate-950">Popular tools</a>
-          <a href="#video" className="hover:text-slate-950">Video</a>
-          <a href="#pricing" className="hover:text-slate-950">Pricing</a>
+        <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300 md:flex" aria-label="Main navigation">
+          <a href="#tools" className="hover:text-slate-950 dark:hover:text-white">Tools</a>
+          <a href="#categories" className="hover:text-slate-950 dark:hover:text-white">Suites</a>
+          <a href="#pricing" className="hover:text-slate-950 dark:hover:text-white">Pricing</a>
+          <a href="#faq" className="hover:text-slate-950 dark:hover:text-white">FAQ</a>
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
             <Link href="/login">Sign in</Link>
           </Button>
           <Button asChild size="sm">
-            <Link href="/tools">Start creating <ArrowRight className="size-3.5" /></Link>
+            <Link href="/tools">Open toolkit <ArrowRight className="size-3.5" /></Link>
           </Button>
-          <button className="grid size-9 place-items-center rounded-full sm:hidden" aria-label="Open menu">
+          <button className="grid size-9 place-items-center rounded-full sm:hidden dark:text-slate-200" aria-label="Open menu">
             <Menu className="size-5" />
           </button>
         </div>
       </header>
 
-      <section className="relative px-5 pb-16 pt-7 sm:px-8 sm:pb-24 sm:pt-16">
-        <div className="absolute left-[12%] top-[8%] h-80 w-80 rounded-full bg-[#dfff63]/45 blur-3xl" />
-        <div className="relative mx-auto grid max-w-[90rem] gap-12 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
-          <div className="relative z-10">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-2 text-xs font-semibold shadow-sm ring-1 ring-black/5 backdrop-blur">
-              <span className="size-2 rounded-full bg-lime-500" />
-              Your first preview is on us
-            </div>
-            <h1 className="max-w-3xl text-balance text-[3.25rem] font-semibold leading-[.91] tracking-[-.065em] sm:text-7xl lg:text-[5.6rem]">
-              Make it look <span className="relative whitespace-nowrap">finished.<span className="absolute -bottom-1 left-0 -z-10 h-4 w-full -rotate-1 rounded-full bg-[#dfff63]" /></span>
+      <section className="hero-stage relative overflow-hidden px-8 pb-20 pt-8 sm:px-14 sm:pb-28 sm:pt-14 xl:px-20" aria-labelledby="hero-heading">
+        <div className="hero-bg pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="hero-aurora absolute inset-x-0 top-0 h-[40rem] opacity-80" />
+          <div className="hero-mesh absolute inset-0 opacity-70" />
+          <div className="ambient-orb absolute -left-16 top-8 h-72 w-72 rounded-full bg-[#dfff63]/40 blur-3xl" />
+          <div className="ambient-orb ambient-orb-delay absolute -right-10 top-24 h-80 w-80 rounded-full bg-emerald-400/20 blur-3xl" />
+          <svg className="hero-waves absolute inset-x-0 bottom-0 h-48 w-full sm:h-56" viewBox="0 0 1440 220" preserveAspectRatio="none">
+            <path
+              className="hero-wave hero-wave-1"
+              fill="rgba(223, 255, 99, 0.22)"
+              d="M0,140 C240,200 480,60 720,110 C960,160 1200,180 1440,100 L1440,220 L0,220 Z"
+            />
+            <path
+              className="hero-wave hero-wave-2"
+              fill="rgba(15, 23, 42, 0.06)"
+              d="M0,160 C280,100 520,190 760,150 C1000,110 1220,60 1440,120 L1440,220 L0,220 Z"
+            />
+            <path
+              className="hero-wave hero-wave-3"
+              fill="rgba(16, 185, 129, 0.08)"
+              d="M0,180 C320,140 560,200 800,170 C1040,140 1240,150 1440,170 L1440,220 L0,220 Z"
+            />
+          </svg>
+        </div>
+
+        <div className="relative z-10 mx-auto grid max-w-[90rem] gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
+          <div>
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+              AI toolkit · Image · Video · Audio
+            </p>
+            <h1 id="hero-heading" className="max-w-3xl text-balance text-[3.05rem] font-semibold leading-[0.94] tracking-[-0.065em] sm:text-7xl lg:text-[5.35rem]">
+              Crafvio
+              <span className="block text-[0.72em] font-semibold tracking-[-0.05em] text-slate-800 dark:text-slate-100">
+                Every AI creative tool,{" "}
+                <span className="relative whitespace-nowrap">
+                  one workspace
+                  <span className="absolute -bottom-1 left-0 -z-10 h-3.5 w-full -rotate-1 rounded-full bg-[#dfff63]" />
+                </span>
+                .
+              </span>
             </h1>
-            <p className="mt-6 max-w-lg text-base leading-7 text-slate-600 sm:text-lg">
-              Drop in a photo. Get the clean product cutout, sharper portrait,
-              polished campaign visual, or moving clip you actually needed.
+            <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">
+              Remove backgrounds, upscale and enhance photos, generate images and short video,
+              caption clips, and clean audio — without juggling a dozen AI sites.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild variant="lime" size="lg">
-                <Link href="/tools/background-remover">Drop an image <Upload className="size-4" /></Link>
+                <Link href="/tools">Explore all tools <ArrowRight className="size-4" /></Link>
               </Button>
               <Button asChild variant="secondary" size="lg">
-                <Link href="/tools">See every tool</Link>
+                <Link href="/tools/background-remover">Try background remover</Link>
               </Button>
             </div>
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
-              <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-lime-600" /> No card for preview</span>
-              <span className="inline-flex items-center gap-1.5"><Check className="size-3.5 text-lime-600" /> Cost shown before processing</span>
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="size-3.5 text-lime-600" /> 17 tools across three suites
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="size-3.5 text-lime-600" /> Credits shown before processing
+              </span>
             </div>
           </div>
 
-          <div className="relative min-h-[30rem] sm:min-h-[38rem]">
-            <div className="absolute -right-12 top-10 h-[84%] w-[82%] rotate-3 rounded-[3rem] bg-[#dfff63]" />
-            <div className="absolute left-[2%] top-[5%] z-20 w-[34%] -rotate-6 overflow-hidden rounded-[1.6rem] border-[6px] border-white bg-violet-200 shadow-2xl">
-              <div className="aspect-[3/4] bg-[url('/og.png')] bg-[length:310%_100%] bg-right" />
-              <div className="flex items-center justify-between bg-white px-3 py-3 text-[10px] font-semibold">
-                <span>ORIGINAL.JPG</span><span className="text-slate-400">4.2 MB</span>
-              </div>
-            </div>
-            <div className="absolute right-0 top-0 z-10 w-[76%] overflow-hidden rounded-[2rem] bg-slate-950 p-2.5 shadow-2xl sm:rounded-[2.8rem] sm:p-3">
-              <div className="checkerboard relative aspect-[4/3] overflow-hidden rounded-[1.5rem] sm:rounded-[2.2rem]">
-                <div className="absolute -bottom-[18%] left-[20%] h-[112%] w-[62%] rounded-[48%_50%_40%_42%] bg-gradient-to-br from-orange-400 via-orange-500 to-violet-800 shadow-2xl" />
-                <div className="absolute right-[15%] top-[16%] size-20 rounded-full bg-[#dfff63] mix-blend-screen" />
-                <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1.5 text-[10px] font-bold">BACKGROUND REMOVED</span>
-              </div>
-              <div className="flex items-center justify-between px-3 py-3 text-white sm:px-5 sm:py-4">
-                <div>
-                  <p className="text-[10px] text-white/45">READY TO DOWNLOAD</p>
-                  <p className="mt-1 text-xs font-semibold sm:text-sm">Transparent PNG · 2400 px</p>
-                </div>
-                <span className="grid size-9 place-items-center rounded-full bg-[#dfff63] text-slate-950"><Download className="size-4" /></span>
-              </div>
-            </div>
-            <div className="absolute bottom-[4%] left-[15%] z-30 rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-black/5 sm:p-5">
-              <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-xl bg-[#efffb3]"><Sparkles className="size-4" /></span>
-                <div><p className="text-[10px] font-semibold text-slate-400">FINISHED IN</p><p className="text-lg font-bold">8.4 seconds</p></div>
-              </div>
-            </div>
-            <div className="absolute bottom-[12%] right-[-2%] z-30 hidden rounded-full bg-violet-200 px-4 py-3 text-sm font-bold shadow-xl sm:block">
-              1 credit
+          <div className="relative mx-auto w-full max-w-[40rem] lg:max-w-none">
+            <Image
+              src={heroImages.devices}
+              alt="Crafvio on laptop and phone — AI image, video, and audio toolkit workspace"
+              width={1600}
+              height={900}
+              priority
+              unoptimized
+              className="h-auto w-full drop-shadow-xl"
+              sizes="(max-width: 1024px) 92vw, 48vw"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-slate-200 bg-white dark:border-white/10 dark:bg-[#111827]" aria-label="Trusted by teams">
+        <div className="mx-auto grid max-w-[90rem] gap-6 px-8 py-8 sm:px-14 xl:px-20 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-center">
+          <div>
+            <p className="section-kicker">Built for creators</p>
+            <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
+              Designers, sellers, and short-form teams use Crafvio to finish assets faster.
+            </p>
+          </div>
+          <div className="overflow-hidden">
+            <div className="trusted-marquee flex min-w-max items-center gap-10 text-lg font-semibold tracking-tight text-slate-400 dark:text-slate-500">
+              {[...trustedLogos, ...trustedLogos].map((logo, index) => (
+                <span key={`${logo}-${index}`} className="whitespace-nowrap">{logo}</span>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      <section className="border-y border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[90rem] flex-col items-center gap-5 border-b border-slate-200 px-5 py-7 sm:flex-row sm:justify-between sm:px-8">
-          <p className="text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">Trusted by creative teams at</p>
-          <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-base font-semibold tracking-tight text-slate-400 sm:gap-x-10">
-            <span>NORTHSTAR</span><span>Sunday®</span><span>FORM/01</span><span>ARC STUDIO</span><span>BAZAAR</span>
+      <section id="categories" className="bg-[#f5f4ee] px-8 py-20 sm:px-14 sm:py-28 xl:px-20 dark:bg-[#0b1220]">
+        <div className="mx-auto max-w-[90rem]">
+          <div className="max-w-3xl">
+            <p className="section-kicker">Three AI suites</p>
+            <h2 className="mt-3 text-4xl font-semibold tracking-[-0.045em] sm:text-6xl">
+              Image, video, and audio tools that share one flow.
+            </h2>
+            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300">
+              Stop hopping between single-purpose AI apps. Crafvio groups the everyday creative
+              jobs — edit, generate, caption, and clean — into one credit-based workspace.
+            </p>
+          </div>
+          <div className="mt-12 grid gap-5 lg:grid-cols-3">
+            {categories.map((category) => {
+              const Icon = category.icon;
+              return (
+                <article
+                  key={category.id}
+                  className="rounded-[2rem] bg-white p-7 shadow-sm ring-1 ring-black/5 sm:p-8 dark:bg-[#111827] dark:ring-white/10"
+                >
+                  <span className="grid size-12 place-items-center rounded-2xl bg-slate-950 text-[#dfff63] dark:bg-white dark:text-slate-950">
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-6 text-2xl font-semibold tracking-tight">{category.name}</h3>
+                  <p className="mt-2 text-lg font-medium text-slate-800 dark:text-slate-100">{category.headline}</p>
+                  <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-400">{category.copy}</p>
+                  <ul className="mt-5 space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                    {category.tools.map((tool) => (
+                      <li key={tool} className="flex items-center gap-2">
+                        <Check className="size-3.5 shrink-0 text-lime-600 dark:text-[#dfff63]" aria-hidden="true" />
+                        {tool}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href={category.href}
+                    className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-950 transition hover:gap-2.5 dark:text-white"
+                  >
+                    Browse {category.name} <ArrowRight className="size-3.5" />
+                  </Link>
+                </article>
+              );
+            })}
           </div>
         </div>
-        <div className="mx-auto grid max-w-[90rem] grid-cols-2 gap-px bg-slate-200 sm:grid-cols-4">
-          {[
-            ["12,400+", "creators represented"],
-            ["680K+", "example exports"],
-            ["4.9/5", "sample rating"],
-            ["8.4 sec", "typical preview"],
-          ].map(([value, label]) => (
-            <div key={label} className="bg-white px-5 py-7 text-center sm:py-9">
-              <p className="text-2xl font-semibold tracking-tight sm:text-3xl">{value}</p>
-              <p className="mt-1 text-xs font-medium text-slate-500">{label}</p>
-            </div>
-          ))}
-        </div>
-        <p className="pb-3 text-center text-[10px] text-slate-400">Placeholder logos and social-proof metrics for design preview — replace with verified production data before launch.</p>
       </section>
 
-      <section id="tools" className="bg-white px-5 py-20 sm:px-8 sm:py-28">
+      <section id="tools" className="bg-slate-950 px-8 py-20 text-white sm:px-14 sm:py-28 xl:px-20">
         <div className="mx-auto max-w-[90rem]">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
             <div>
-              <p className="section-kicker">Start with the outcome</p>
-              <h2 className="mt-3 max-w-3xl text-4xl font-semibold tracking-[-.045em] sm:text-6xl">See what each tool gives you.</h2>
+              <p className="section-kicker text-[#dfff63]">Popular AI tools</p>
+              <h2 className="mt-3 max-w-3xl text-4xl font-semibold tracking-[-0.045em] sm:text-6xl">
+                The toolkit creators open every week.
+              </h2>
+              <p className="mt-4 max-w-2xl text-sm leading-6 text-white/55">
+                From background removers and upscalers to text-to-video, subtitles, and noise cleanup —
+                each tool shows cost upfront and a clear before-and-after preview.
+              </p>
             </div>
-            <Button asChild variant="secondary">
-              <Link href="/tools">Browse all 17 tools <ArrowRight className="size-4" /></Link>
+            <Button asChild variant="lime">
+              <Link href="/tools">Browse all tools <ArrowRight className="size-4" /></Link>
             </Button>
           </div>
 
-          <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {featuredTools.map((tool, index) => {
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {featuredTools.map((tool) => {
               const Icon = tool.icon;
               return (
                 <Link
                   key={tool.slug}
                   href={`/tools/${tool.slug}`}
-                  className={`group overflow-hidden rounded-[2rem] border border-black/8 ${tool.tone} p-2 transition duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-slate-900/10 ${index === 0 ? "md:col-span-2 xl:col-span-1" : ""}`}
+                  className="group relative overflow-hidden rounded-[1.6rem] bg-white p-2 text-slate-950 transition duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-[#dfff63]/10"
                 >
-                  <div className="h-60 overflow-hidden rounded-[1.55rem] bg-white shadow-sm">
-                    <ToolPreview visual={tool.visual} />
-                  </div>
-                  <div className="flex items-start justify-between gap-4 px-4 pb-4 pt-5">
-                    <div className="flex gap-3">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/75"><Icon className="size-4.5" /></span>
-                      <div>
-                        <h3 className="font-semibold">{tool.name}</h3>
-                        <p className="mt-1 text-xs text-slate-600">{tool.note} · {tool.cost}</p>
-                      </div>
-                    </div>
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-slate-950 text-white transition group-hover:translate-x-1">
-                      <ArrowRight className="size-4" />
+                  <div
+                    className="relative aspect-square overflow-hidden rounded-[1.25rem] bg-cover bg-center transition duration-500 group-hover:scale-[1.025]"
+                    style={{ backgroundImage: `url('${tool.image}')` }}
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
+                    <span className="absolute left-3 top-3 grid size-10 place-items-center rounded-2xl bg-[#dfff63] text-slate-950 shadow-lg">
+                      <Icon className="size-5" />
                     </span>
+                    <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+                      <h3 className="text-lg font-semibold tracking-[-0.03em]">{tool.name}</h3>
+                      <p className="mt-1 line-clamp-2 text-xs leading-5 text-white/70">{tool.note}</p>
+                    </div>
                   </div>
+                  <span className="absolute right-5 top-5 grid size-9 shrink-0 place-items-center rounded-full bg-white text-slate-950 shadow-lg transition group-hover:translate-x-1">
+                    <ArrowRight className="size-4" />
+                  </span>
                 </Link>
               );
             })}
@@ -344,144 +529,276 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="video" className="relative bg-slate-950 px-5 py-20 text-white sm:px-8 sm:py-28">
-        <div className="absolute left-[-10%] top-[-15%] size-[34rem] rounded-full bg-violet-700/25 blur-3xl" />
-        <div className="relative mx-auto grid max-w-[90rem] gap-12 lg:grid-cols-[.65fr_1.35fr] lg:items-center">
+      <section className="bg-[#dfff63] px-8 py-20 sm:px-14 sm:py-28 xl:px-20">
+        <div className="mx-auto grid max-w-[90rem] gap-10 lg:grid-cols-[.72fr_1.28fr] lg:items-center">
           <div>
-            <p className="section-kicker text-[#dfff63]">Still → moving</p>
-            <h2 className="mt-3 text-4xl font-semibold tracking-[-.045em] sm:text-6xl">Your images already have a next scene.</h2>
-            <p className="mt-5 max-w-md leading-7 text-white/55">Animate a product shot, generate a short social clip, improve footage, or add readable captions.</p>
-            <Button asChild variant="lime" size="lg" className="mt-8">
-              <Link href="/tools/image-to-video">Animate an image <Play className="size-4 fill-current" /></Link>
+            <p className="section-kicker text-slate-700">Same rhythm on every tool</p>
+            <h2 className="mt-3 text-4xl font-semibold tracking-[-0.045em] sm:text-6xl">
+              Upload or prompt. Preview. Export.
+            </h2>
+            <p className="mt-5 max-w-md leading-7 text-slate-700">
+              Whether you are removing a background, generating a clip, or cleaning audio, Crafvio
+              keeps one simple path so you spend time on the result — not on learning a new UI.
+            </p>
+            <Button asChild className="mt-8">
+              <Link href="/tools">Start in the toolkit <ArrowRight className="size-4" /></Link>
             </Button>
           </div>
-          <div className="grid grid-cols-3 items-center gap-3 sm:gap-5">
+          <div className="grid gap-4 md:grid-cols-3">
             {[
-              ["Product motion", "bg-gradient-to-b from-orange-300 via-orange-500 to-violet-900", "-rotate-6"],
-              ["Cinematic clip", "bg-[url('/og.png')] bg-[length:315%_100%] bg-right", "translate-y-5"],
-              ["Auto captions", "bg-gradient-to-b from-sky-300 via-blue-500 to-slate-900", "rotate-6"],
-            ].map(([name, visual, transform], index) => (
-              <Link key={name} href={index === 2 ? "/tools/automatic-subtitles" : "/tools/image-to-video"} className={`group relative aspect-[9/16] overflow-hidden rounded-[1.4rem] border border-white/10 ${visual} ${transform} shadow-2xl transition hover:rotate-0 hover:translate-y-0 sm:rounded-[2rem]`}>
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/70" />
-                {index === 0 && <div className="absolute bottom-[18%] left-[15%] h-[52%] w-[70%] rounded-[48%_52%_45%_45%] bg-gradient-to-br from-[#dfff63] to-orange-500 shadow-2xl" />}
-                {index === 2 && <div className="absolute left-1/2 top-[22%] h-[42%] w-[54%] -translate-x-1/2 rounded-t-full bg-gradient-to-b from-[#f2be99] to-[#482f54]" />}
-                <span className="absolute left-3 top-3 grid size-9 place-items-center rounded-full bg-white text-slate-950 sm:left-5 sm:top-5 sm:size-11"><Play className="ml-0.5 size-4 fill-current" /></span>
-                {index === 2 && <span className="absolute left-1/2 top-[57%] w-[86%] -translate-x-1/2 bg-white px-2 py-1.5 text-center text-[8px] font-bold text-slate-950 sm:text-xs">CREATE WITHOUT THE BUSYWORK</span>}
-                <div className="absolute bottom-3 left-3 right-3 sm:bottom-5 sm:left-5 sm:right-5">
-                  <p className="text-[10px] font-semibold text-white/55">0:05 PREVIEW</p>
-                  <p className="mt-1 text-xs font-semibold sm:text-sm">{name}</p>
-                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/25"><div className="h-full w-[58%] rounded-full bg-[#dfff63]" /></div>
-                </div>
-              </Link>
+              ["1", "Choose a tool", "Pick from image, video, or audio AI — or open a tool by name."],
+              ["2", "Set options", "Quality, format, duration, and model tier match the job."],
+              ["3", "Preview & export", "Judge the result first, then spend credits when it looks right."],
+            ].map(([step, title, copy]) => (
+              <div key={step} className="rounded-[2rem] bg-slate-950 p-7 text-white shadow-xl shadow-lime-900/10">
+                <span className="grid size-10 place-items-center rounded-full bg-[#dfff63] text-sm font-bold text-slate-950">
+                  {step}
+                </span>
+                <h3 className="mt-8 text-xl font-semibold">{title}</h3>
+                <p className="mt-3 text-sm leading-6 text-white/55">{copy}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="bg-[#dfff63] px-5 py-20 sm:px-8 sm:py-28">
-        <div className="mx-auto grid max-w-[90rem] gap-10 lg:grid-cols-[.7fr_1.3fr] lg:items-center">
-          <div>
-            <p className="section-kicker">No tutorial needed</p>
-            <h2 className="mt-3 text-4xl font-semibold tracking-[-.045em] sm:text-6xl">Drop a file. See the cost. Get the result.</h2>
-            <p className="mt-5 max-w-md leading-7 text-slate-700">Every tool opens to the same familiar workspace, so the next edit feels obvious too.</p>
-          </div>
-          <div className="relative rounded-[2rem] bg-white p-3 shadow-2xl shadow-lime-900/15 sm:rounded-[2.8rem] sm:p-5">
-            <div className="grid overflow-hidden rounded-[1.5rem] border border-slate-200 sm:grid-cols-[.85fr_1.15fr] sm:rounded-[2rem]">
-              <div className="border-b border-slate-200 p-5 sm:border-b-0 sm:border-r sm:p-8">
-                <div className="flex items-center gap-2 text-xs font-semibold"><span className="grid size-7 place-items-center rounded-lg bg-[#efffb3]">1</span> Background remover</div>
-                <Link href="/tools/background-remover" className="mt-5 grid min-h-52 place-items-center rounded-2xl border-2 border-dashed border-slate-300 bg-[#fafaf7] text-center transition hover:border-slate-950">
-                  <span><Upload className="mx-auto size-7" /><span className="mt-3 block text-sm font-semibold">Drop, paste, or choose an image</span><span className="mt-1 block text-xs text-slate-400">JPG, PNG or WebP</span></span>
-                </Link>
-              </div>
-              <div className="checkerboard relative min-h-72 overflow-hidden sm:min-h-[25rem]">
-                <div className="absolute -bottom-[15%] left-1/2 h-[105%] w-[60%] -translate-x-1/2 rounded-[48%_48%_42%_42%] bg-gradient-to-br from-orange-400 via-orange-500 to-violet-800 shadow-2xl" />
-                <div className="absolute left-4 top-4 rounded-xl bg-white px-3 py-2 shadow">
-                  <p className="text-[9px] font-semibold text-slate-400">COST BEFORE RUNNING</p><p className="mt-0.5 text-sm font-bold">1 credit</p>
-                </div>
-                <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-2.5 text-xs font-semibold text-white">Download PNG <Download className="size-3.5" /></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-[#f5f4ee] px-5 py-20 sm:px-8 sm:py-28">
+      <section id="proof" className="bg-[#f5f4ee] px-8 py-20 sm:px-14 sm:py-28 xl:px-20 dark:bg-[#0b1220]">
         <div className="mx-auto max-w-[90rem]">
           <div className="max-w-3xl">
-            <p className="section-kicker">Creator reactions</p>
-            <h2 className="mt-3 text-4xl font-semibold tracking-[-.045em] sm:text-6xl">The result is the sales pitch.</h2>
+            <p className="section-kicker">Creator reviews</p>
+            <h2 className="mt-3 text-4xl font-semibold tracking-[-0.045em] sm:text-6xl">
+              Teams that ship image, video, and audio from one place.
+            </h2>
           </div>
-          <div className="mt-12 grid gap-5 lg:grid-cols-3">
-            {[
-              ["“The cutout kept the tiny product edges. I was in Canva with the finished PNG before my coffee cooled.”", "Maya", "E-commerce designer", "from-orange-300 to-rose-600"],
-              ["“I fixed a week of thumbnail photos in one sitting. The credit cost was clear before every export.”", "Jon", "Video creator", "from-sky-300 to-violet-700"],
-              ["“The portrait stayed natural. It looked sharper, not like a different person.”", "Ana", "Freelance photographer", "from-[#dfff63] to-emerald-700"],
-            ].map(([quote, name, role, avatar]) => (
-              <article key={name} className="rounded-[2rem] bg-white p-7 shadow-sm ring-1 ring-black/5 sm:p-8">
-                <div className="flex items-center gap-1 text-amber-400" aria-label="5 out of 5 stars">{Array.from({ length: 5 }).map((_, index) => <Star key={index} className="size-4 fill-current" />)}</div>
-                <blockquote className="mt-7 text-xl font-medium leading-8 tracking-tight">{quote}</blockquote>
-                <div className="mt-8 flex items-center gap-3">
-                  <span className={`size-11 rounded-full bg-gradient-to-br ${avatar}`} />
-                  <div><p className="text-sm font-semibold">{name}</p><p className="text-xs text-slate-500">{role}</p></div>
+          <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {testimonials.map((item, index) => (
+              <article
+                key={item.name}
+                className={`rounded-[2rem] p-7 shadow-sm ring-1 ring-black/5 sm:p-8 dark:ring-white/10 ${
+                  index === 1 || index === 4
+                    ? "bg-slate-950 text-white"
+                    : "bg-white text-slate-950 dark:bg-[#111827] dark:text-slate-50"
+                } ${index === 3 ? "md:col-span-2 xl:col-span-1" : ""}`}
+              >
+                <div className="flex items-center gap-1 text-amber-400" aria-label="5 out of 5 stars">
+                  {Array.from({ length: 5 }).map((_, starIndex) => (
+                    <Star key={starIndex} className="size-4 fill-current" />
+                  ))}
                 </div>
-                <p className="mt-5 text-[10px] font-semibold uppercase tracking-[.12em] text-slate-300">Sample testimonial · replace before launch</p>
+                <blockquote className="mt-7 text-xl font-medium leading-8 tracking-tight">
+                  “{item.quote}”
+                </blockquote>
+                <div className="mt-8 flex items-center gap-3">
+                  <Image
+                    src={item.avatar}
+                    alt={`${item.name} portrait`}
+                    width={44}
+                    height={44}
+                    unoptimized
+                    className="size-11 rounded-full object-cover ring-2 ring-black/5"
+                  />
+                  <div>
+                    <p className="text-sm font-semibold">{item.name}</p>
+                    <p
+                      className={`text-xs ${
+                        index === 1 || index === 4 ? "text-white/45" : "text-slate-500 dark:text-slate-400"
+                      }`}
+                    >
+                      {item.role}
+                    </p>
+                  </div>
+                </div>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="pricing" className="bg-white px-5 py-20 sm:px-8 sm:py-28">
+      <section id="pricing" className="bg-white px-8 py-20 sm:px-14 sm:py-28 xl:px-20 dark:bg-[#111827]">
         <div className="mx-auto max-w-[90rem]">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="section-kicker">Simple monthly credits</p>
-            <h2 className="mt-3 text-4xl font-semibold tracking-[-.045em] sm:text-6xl">Pick your creative pace.</h2>
-            <p className="mx-auto mt-5 max-w-2xl leading-7 text-slate-600">Preview an image before paying. Plans start at $12 for full-resolution exports and AI generation. Placeholder pricing for your review.</p>
+            <p className="section-kicker">Simple credits</p>
+            <h2 className="mt-3 text-4xl font-semibold tracking-[-0.045em] sm:text-6xl">
+              One credit wallet for the whole toolkit.
+            </h2>
+            <p className="mx-auto mt-5 max-w-2xl leading-7 text-slate-600 dark:text-slate-300">
+              Image edits, video generation, subtitles, and audio cleanup share the same clear pricing —
+              cost before you run, preview before you commit.
+            </p>
           </div>
           <div className="mx-auto mt-12 grid max-w-6xl gap-5 lg:grid-cols-3 lg:items-center">
             {plans.map((plan) => (
-              <article key={plan.name} className={`relative rounded-[2rem] border p-7 sm:p-8 ${plan.featured ? "border-slate-950 bg-slate-950 text-white shadow-2xl lg:py-11" : "border-slate-200 bg-[#fafaf7]"}`}>
-                {plan.featured && <span className="absolute right-6 top-0 -translate-y-1/2 rounded-full bg-[#dfff63] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.12em] text-slate-950">Most popular</span>}
+              <article
+                key={plan.name}
+                className={`relative rounded-[2rem] border p-7 sm:p-8 ${
+                  plan.featured
+                    ? "border-slate-950 bg-slate-950 text-white shadow-2xl lg:py-11 dark:border-white"
+                    : "border-slate-200 bg-[#fafaf7] dark:border-white/10 dark:bg-[#0b1220]"
+                }`}
+              >
+                {plan.featured && (
+                  <span className="absolute right-6 top-0 -translate-y-1/2 rounded-full bg-[#dfff63] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-950">
+                    Most popular
+                  </span>
+                )}
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="text-xl font-semibold">{plan.name}</h3>
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${plan.featured ? "bg-white/10 text-white/70" : "bg-white text-slate-500"}`}>{plan.credits}</span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${plan.featured ? "bg-white/10 text-white/70" : "bg-white text-slate-500 dark:bg-white/10 dark:text-slate-300"}`}>
+                    {plan.credits}
+                  </span>
                 </div>
-                <div className="mt-8 flex items-end gap-1"><span className="text-5xl font-semibold tracking-[-.05em]">{plan.price}</span><span className={`pb-1 text-sm ${plan.featured ? "text-white/45" : "text-slate-400"}`}>/month</span></div>
-                <p className={`mt-3 text-sm ${plan.featured ? "text-white/55" : "text-slate-500"}`}>{plan.note}</p>
+                <div className="mt-8 flex items-end gap-1">
+                  <span className="text-5xl font-semibold tracking-[-0.05em]">{plan.price}</span>
+                  <span className={`pb-1 text-sm ${plan.featured ? "text-white/45" : "text-slate-400"}`}>/month</span>
+                </div>
+                <p className={`mt-3 text-sm ${plan.featured ? "text-white/55" : "text-slate-500 dark:text-slate-400"}`}>{plan.note}</p>
                 <Button asChild variant={plan.featured ? "lime" : "default"} size="lg" className="mt-8 w-full">
-                  <Link href="/dashboard">Choose {plan.name}</Link>
+                  <Link href={`/login?next=/pricing-${plan.name.toLowerCase()}`}>Choose {plan.name}</Link>
                 </Button>
                 <div className={`my-7 h-px ${plan.featured ? "bg-white/10" : "bg-slate-200"}`} />
                 <ul className="space-y-4 text-sm">
-                  {plan.features.map((feature) => <li key={feature} className="flex gap-2.5"><Check className={`mt-0.5 size-4 shrink-0 ${plan.featured ? "text-[#dfff63]" : "text-lime-600"}`} />{feature}</li>)}
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="flex gap-2.5">
+                      <Check className={`mt-0.5 size-4 shrink-0 ${plan.featured ? "text-[#dfff63]" : "text-lime-600"}`} />
+                      {feature}
+                    </li>
+                  ))}
                 </ul>
               </article>
             ))}
           </div>
-          <p className="mt-7 text-center text-xs text-slate-400">Need one result first? One anonymous low-resolution preview is available before signup; HD exports use credits.</p>
         </div>
       </section>
 
-      <section className="bg-violet-200 px-5 py-16 sm:px-8 sm:py-24">
+      <section id="faq" className="bg-[#f5f4ee] px-8 py-20 sm:px-14 sm:py-28 xl:px-20 dark:bg-[#0b1220]">
+        <div className="mx-auto grid max-w-[90rem] gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+          <div>
+            <p className="section-kicker">FAQ</p>
+            <h2 className="mt-3 text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">
+              AI toolkit questions, answered.
+            </h2>
+            <p className="mt-4 max-w-md text-sm leading-6 text-slate-600 dark:text-slate-300">
+              Looking for a background remover, upscaler, text-to-video tool, or audio cleanup in one place?
+              Here is how Crafvio fits.
+            </p>
+          </div>
+          <div className="space-y-3">
+            {faqs.map((item) => (
+              <details
+                key={item.question}
+                className="group rounded-[1.5rem] bg-white p-5 shadow-sm ring-1 ring-black/5 open:shadow-md sm:p-6 dark:bg-[#111827] dark:ring-white/10"
+              >
+                <summary className="cursor-pointer list-none text-lg font-semibold tracking-tight marker:content-none [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-start justify-between gap-4">
+                    {item.question}
+                    <span className="mt-1 text-slate-400 transition group-open:rotate-45" aria-hidden="true">
+                      +
+                    </span>
+                  </span>
+                </summary>
+                <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#f5f4ee] px-8 pb-16 sm:px-14 sm:pb-24 xl:px-20 dark:bg-[#0b1220]">
         <div className="relative mx-auto max-w-[90rem] overflow-hidden rounded-[2.5rem] bg-slate-950 px-6 py-14 text-white sm:px-12 sm:py-20">
-          <div className="absolute -right-24 -top-36 size-[32rem] rounded-full bg-[#dfff63] opacity-90" />
-          <div className="absolute -bottom-32 right-[18%] size-[22rem] rounded-full bg-violet-600 opacity-75" />
+          <div className="ambient-orb absolute -right-24 -top-36 size-[32rem] rounded-full bg-[#dfff63] opacity-80" aria-hidden="true" />
+          <div className="ambient-orb ambient-orb-delay absolute -bottom-32 right-[18%] size-[22rem] rounded-full bg-emerald-600/50" aria-hidden="true" />
           <div className="relative z-10 max-w-3xl">
-            <h2 className="text-4xl font-semibold tracking-[-.05em] sm:text-6xl">Bring the rough image. Leave with the finished one.</h2>
+            <h2 className="text-4xl font-semibold tracking-[-0.05em] sm:text-6xl">
+              Open the toolkit. Finish the asset.
+            </h2>
+            <p className="mt-4 max-w-xl text-sm leading-6 text-white/55">
+              Image, video, and audio AI with clear previews and credit costs — ready when you are.
+            </p>
             <Button asChild variant="lime" size="lg" className="mt-8">
-              <Link href="/tools">Start with a free preview <ArrowRight className="size-4" /></Link>
+              <Link href="/tools">Explore all tools <ArrowRight className="size-4" /></Link>
             </Button>
           </div>
         </div>
       </section>
 
-      <footer className="bg-[#f5f4ee] px-5 py-10 sm:px-8">
-        <div className="mx-auto flex max-w-[90rem] flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
-          <Logo />
-          <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-500">
-            <Link href="/tools">All tools</Link><a href="#pricing">Pricing</a><Link href="/login">Sign in</Link>
+      <footer className="bg-slate-950 px-8 py-12 text-white sm:px-14 xl:px-20">
+        <div className="mx-auto grid max-w-[90rem] gap-10 md:grid-cols-[1.3fr_repeat(4,1fr)]">
+          <div>
+            <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight" aria-label="Crafvio home">
+              <span className="grid size-9 place-items-center rounded-xl bg-[#dfff63] text-slate-950">
+                <Sparkles className="size-4" aria-hidden="true" />
+              </span>
+              <span>Crafvio</span>
+            </Link>
+            <p className="mt-4 max-w-sm text-sm leading-6 text-white/50">
+              Browser-based AI tools for images, video, and audio — clear previews, predictable credits,
+              and exports ready for real work.
+            </p>
+            <div className="mt-6 flex gap-2">
+              {["IG", "YT", "IN", "X"].map((item) => (
+                <a
+                  key={item}
+                  href="#"
+                  className="grid size-9 place-items-center rounded-full border border-white/10 text-xs font-bold text-white/60 transition hover:border-[#dfff63] hover:text-[#dfff63]"
+                >
+                  {item}
+                </a>
+              ))}
+            </div>
           </div>
-          <p className="text-xs text-slate-400">© 2026 PixelForge</p>
+          {[
+            [
+              "Product",
+              [
+                ["All tools", "/tools"],
+                ["Image AI", "/tools#image"],
+                ["Video AI", "/tools#video"],
+                ["Audio AI", "/tools#audio"],
+              ],
+            ],
+            [
+              "Popular",
+              [
+                ["Background remover", "/tools/background-remover"],
+                ["Image upscaler", "/tools/image-upscaler"],
+                ["Text to video", "/tools/text-to-video"],
+                ["Speech-to-text", "/tools/speech-to-text"],
+              ],
+            ],
+            [
+              "Company",
+              [
+                ["Pricing", "#pricing"],
+                ["FAQ", "#faq"],
+                ["Contact", "/contact"],
+                ["Sign in", "/login"],
+              ],
+            ],
+            [
+              "Legal",
+              [
+                ["Privacy policy", "/privacy"],
+                ["Terms", "/terms"],
+                ["Acceptable use", "/terms"],
+                ["Support", "mailto:hello@crafvio.ai"],
+              ],
+            ],
+          ].map(([title, links]) => (
+            <div key={title as string}>
+              <p className="text-sm font-semibold text-white">{title as string}</p>
+              <div className="mt-4 space-y-3">
+                {(links as string[][]).map(([label, href]) => (
+                  <Link key={label} href={href} className="block text-sm text-white/45 transition hover:text-[#dfff63]">
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mx-auto mt-10 flex max-w-[90rem] flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/35 sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 Crafvio. All rights reserved.</p>
+          <p>AI image, video &amp; audio tools · Mock social proof until launch.</p>
         </div>
       </footer>
     </main>

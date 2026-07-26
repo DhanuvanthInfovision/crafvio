@@ -1,6 +1,6 @@
-# PixelForge MVP
+# Crafvio MVP
 
-PixelForge is an AI-first utility platform built with Next.js App Router,
+Crafvio is an AI-first utility platform built with Next.js App Router,
 strict TypeScript, Tailwind CSS, shadcn-style components, Supabase, R2-compatible
 storage, fal.ai, Razorpay boundaries, and Zod.
 
@@ -37,7 +37,7 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-When credentials are absent, PixelForge uses deterministic mock AI responses,
+When credentials are absent, Crafvio uses deterministic mock AI responses,
 a short-lived local signed-upload route, a five-credit demo wallet, and a
 disabled payment boundary. Provider secrets are only read by server modules.
 

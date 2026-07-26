@@ -4,34 +4,26 @@ import type {
   ProviderJob,
   ProviderResult,
 } from "./types";
+import { toolImages } from "@/lib/tool-images";
 
 const demoOutputs: Record<string, string> = {
-  "background-remover":
-    "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&q=85",
-  "image-upscaler":
-    "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=1400&q=90",
-  "image-enhancer":
-    "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1400&q=90",
-  "face-enhancer":
-    "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=1400&q=95",
-  "background-changer":
-    "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=90",
-  "object-remover":
-    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=90",
-  "old-photo-restoration":
-    "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1400&q=90",
-  "ai-image-generator":
-    "https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1400&q=90",
-  "product-background-generator":
-    "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1400&q=90",
-  "image-to-video": "https://example.com/pixelforge/mock-image-to-video.mp4",
-  "text-to-video": "https://example.com/pixelforge/mock-text-to-video.mp4",
-  "video-to-video": "https://example.com/pixelforge/mock-video-to-video.mp4",
-  "video-enhancer": "https://example.com/pixelforge/mock-enhanced-video.mp4",
-  "video-background-remover": "https://example.com/pixelforge/mock-video-cutout.mp4",
-  "automatic-subtitles": "https://example.com/pixelforge/mock-captioned-video.mp4",
-  "noise-remover": "https://example.com/pixelforge/mock-clean-audio.wav",
-  "speech-to-text": "https://example.com/pixelforge/mock-transcript.txt",
+  "background-remover": toolImages["background-remover"],
+  "image-upscaler": toolImages["image-upscaler"],
+  "image-enhancer": toolImages["image-enhancer"],
+  "face-enhancer": toolImages["face-enhancer"],
+  "background-changer": toolImages["background-changer"],
+  "object-remover": toolImages["object-remover"],
+  "old-photo-restoration": toolImages["old-photo-restoration"],
+  "ai-image-generator": toolImages["ai-image-generator"],
+  "product-background-generator": toolImages["product-background-generator"],
+  "image-to-video": "https://example.com/crafvio/mock-image-to-video.mp4",
+  "text-to-video": "https://example.com/crafvio/mock-text-to-video.mp4",
+  "video-to-video": "https://example.com/crafvio/mock-video-to-video.mp4",
+  "video-enhancer": "https://example.com/crafvio/mock-enhanced-video.mp4",
+  "video-background-remover": "https://example.com/crafvio/mock-video-cutout.mp4",
+  "automatic-subtitles": "https://example.com/crafvio/mock-captioned-video.mp4",
+  "noise-remover": "https://example.com/crafvio/mock-clean-audio.wav",
+  "speech-to-text": "https://example.com/crafvio/mock-transcript.txt",
 };
 
 function mimeTypeForTool(tool: string) {
